@@ -31,7 +31,9 @@ The app uses hash routes, so any screen or state can be opened by its link.
 | Reports | `#/reports` |
 | Every screen and state, as a list | `#/states` |
 
-The payment review screen takes the same settings as the design canvas, as query parameters:
+The payment review screen takes `case`, the payment to open, such as `#/review?case=PAY-10459`. Without it, it opens PAY-10482, the case the design was drawn around.
+
+It also takes the same settings as the design canvas, as query parameters:
 
 - `scenario`: `Live case`, `Loading`, `Read-only (another analyst)`, `Stale evidence`, `Confidence unavailable`, `Missing evidence`, `Override not permitted`, `Resolved`
 - `start`: a step in the decision flow, such as `accept-confirm`, `override-invalid`, `pending`, `released`, `failed`, `unknown`, `referred`
@@ -41,7 +43,19 @@ For example: `#/review?scenario=Stale%20evidence&start=accept-choose`.
 
 Case review also takes `state`: `Loading`, `No cases`, `Couldn’t load`.
 
-The "Dark mode" button at the bottom right switches the theme. It and "Screen states" are prototype tools, not part of the product.
+The "Dark mode" button at the bottom right switches the theme. "Reset demo data" clears your claims and decisions and restores the sample queue. These buttons and "Screen states" are prototype tools, not part of the product.
+
+## How the screens connect
+
+The screens share one list of cases (`src/lib/cases.ts`) and one record of what you've done (`src/lib/store.ts`, saved in the browser's localStorage):
+
+- Each queue row opens its own payment. "Claim next case" claims the unclaimed case due soonest and opens it.
+- Opening a case claims it for you. Claims show in the queue as "Claimed by you".
+- A decision in Payment review is recorded. Accepted, released, failed and escalated cases leave the queue, and the queue confirms what happened. A release that's still waiting stays in the queue as "Release pending".
+- Reopening a decided case shows its outcome, not the decision form.
+- Reports puts your decisions at the top of "Held payments" and "Decisions and overrides", and every claim, open, note and decision in "Audit trail".
+
+Links that open a demo state (`start=...`) don't record anything, so the design states stay repeatable.
 
 ## How the code is organised
 
@@ -50,6 +64,8 @@ src/
   App.tsx            routes, theme switch, prototype tools
   States.tsx         list of every screen and state
   nokgrid.ts         the NokGridCore components the screens use
+  lib/cases.ts       the held payments every screen uses
+  lib/store.ts       claims, decisions and audit events, saved in localStorage
   lib/sx.ts          turns CSS strings into React style objects
   screens/           one file per screen
     CaseReview.tsx

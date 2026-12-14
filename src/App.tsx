@@ -5,6 +5,7 @@ import FraudPatterns from './screens/FraudPatterns';
 import Chekr from './screens/Chekr';
 import Reports from './screens/Reports';
 import States from './States';
+import { reset } from './lib/store';
 
 type Theme = 'Light' | 'Dark';
 
@@ -53,6 +54,16 @@ export default function App() {
       {screen}
       <div className="shell-tools" role="group" aria-label="Prototype tools">
         <a href="#/states">Screen states</a>
+        <button
+          type="button"
+          onClick={() => {
+            reset();
+            window.location.hash = '#/cases';
+            window.location.reload();
+          }}
+        >
+          Reset demo data
+        </button>
         <button type="button" onClick={() => setTheme(theme === 'Dark' ? 'Light' : 'Dark')} aria-pressed={theme === 'Dark'}>
           {theme === 'Dark' ? 'Light mode' : 'Dark mode'}
         </button>

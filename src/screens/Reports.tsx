@@ -5,6 +5,8 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { NokGrid } from '../nokgrid';
 import { sx } from '../lib/sx';
+import { getCase, pounds } from '../lib/cases';
+import { getState, ME } from '../lib/store';
 
 const css = "body{margin:0}\na{color:var(--color-text-primary);text-decoration-color:var(--color-primary);text-underline-offset:3px;transition:text-decoration-color var(--duration-fast) var(--ease-standard)}a:hover{text-decoration-thickness:2px}\nbutton:focus-visible,a:focus-visible{outline:var(--fc-ring-width) solid var(--color-primary);outline-offset:2px}\n.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;min-width:760px}\n.t th,.t td{text-align:left;vertical-align:top;padding:var(--space-sm) var(--space-md);border-bottom:var(--fc-hairline) solid var(--color-border-subtle);font-size: var(--text-small);line-height: var(--leading-small)}\n\n.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-lg)}\n@media (max-width: 1200px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.rc{display:flex;flex-direction:column;gap:var(--space-sm);padding:var(--nok-spacing-component-xl,24px);background:var(--nok-color-background-surface,#fff);border:1px solid var(--nok-color-border-default);border-radius:var(--nok-spacing-radius-lg,8px);min-width:0}\n.rc-t{margin:0;font-family:var(--font-display);font-size:16px;line-height:22px;font-weight:600}\n.rc-d{margin:0;font-size:14px;line-height:20px;color:var(--nok-color-text-secondary)}\n.rc-m{margin:var(--space-xs) 0 var(--space-sm);display:grid;grid-template-columns:auto 1fr;gap:var(--space-md)}\n.rc-m dt{font-size:12px;line-height:16px;color:var(--nok-color-text-secondary)}\n.rc-m dd{margin:2px 0 0;font-size:14px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums}\n.rp .fp{width:760px}\n.rp-t{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}\n.rp-t th,.rp-t td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--nok-color-border-default)}\n.rp-t th{font-weight:600;color:var(--nok-color-text-secondary);background:color-mix(in srgb,var(--nok-color-background-sunken) 55%,var(--nok-color-background-surface,#fff))}\n.rp-t td.n,.rp-t th.n{text-align:right;font-variant-numeric:tabular-nums}\n.rp-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-md)}\n.rp-sum div{padding:12px;border:1px solid var(--nok-color-border-default);border-radius:var(--nok-spacing-radius-md,6px)}\n.rp-sum dt{font-size:12px;color:var(--nok-color-text-secondary)}\n.rp-sum dd{margin:2px 0 0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}\n.rp-note{margin:0;font-size:12px;line-height:16px;color:var(--nok-color-text-secondary)}\n.sc1{width:260px!important;flex:none}.sc2{width:150px!important;flex:none}.sc3{width:200px!important;flex:none}.sc4{width:170px!important;flex:none}.sc5{width:120px!important;flex:none}.sc6{width:110px!important;flex:none}\n.rp-t td:first-child,.rp-t th:first-child{white-space:nowrap}";
 
@@ -62,6 +64,20 @@ class ReportsLogic extends React.Component<any, any> {
         cols: ['Time', 'Case', 'Who', 'Action', 'Evidence version'], num: [],
         data: [['14 Dec 14:02:07', 'PAY-10482', 'Tomas Nunez', 'Opened case', 'EV-88213'], ['14 Dec 13:58:40', 'PAY-10450', 'L. Moreau', 'Overrode and released', 'EV-88190'], ['14 Dec 13:58:12', 'PAY-10450', 'L. Moreau', 'Added note', 'EV-88190'], ['14 Dec 13:55:03', 'PAY-10479', 'Tomasz Nowak', 'Accepted, referred', 'EV-88184'], ['14 Dec 13:20:51', 'PAY-10466', 'Tomas Nunez', 'Accepted, referred', 'EV-88152']] }
     ];
+    // What you did in this browser (see lib/store.ts) leads each live report.
+    const mine = getState();
+    const DEC = { accepted: ['Accepted', 'Referred'], pending: ['Overridden', 'Release pending'], released: ['Overridden', 'Released'], failed: ['Overridden', 'Release failed'], unknown: ['Overridden', 'Release pending'], referred: ['Escalated', 'Held'] };
+    const RC = { known: 'Known legitimate activity', verified: 'Customer verified', data: 'Incorrect source data', context: 'Contextual evidence', other: 'Other' };
+    const byId = (id) => REPORTS.find((r) => r.id === id);
+    Object.keys(mine.decisions).forEach((cid) => {
+      const d = mine.decisions[cid], c = getCase(cid), [dw, sw] = DEC[d.outcome];
+      const held = byId('held'), row = held.data.find((r) => r[0] === cid);
+      if (row) { row[5] = dw; row[6] = sw; } else held.data.unshift([cid, '14 Dec ' + c.due, pounds(c.amt), c.reason, c.risk + '%', dw, sw]);
+      const decs = byId('decisions');
+      decs.data = decs.data.filter((r) => r[0] !== cid);
+      decs.data.unshift([cid, ME, d.outcome === 'accepted' ? 'Accept' : d.outcome === 'referred' ? 'Refer to supervisor' : 'Override and release', d.outcome === 'accepted' || d.outcome === 'referred' ? 'n/a' : (RC[d.reason] || 'n/a'), d.note || '–', d.at.replace(/:\d\d$/, '')]);
+    });
+    byId('audit').data = mine.audit.map((e) => [e.at, e.caseId, e.who, e.action, e.ev]).concat(byId('audit').data);
     const csv = (r) => {
       const lines = [r.cols].concat(r.data);
       try { const blob = new Blob([lines.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = r.id + '-' + st.period + '.csv'; a.click(); } catch (e) {}

@@ -5,6 +5,8 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { NokGrid } from '../nokgrid';
 import { sx } from '../lib/sx';
+import { getCase, caseDetails, gbp, poundsShort } from '../lib/cases';
+import { getState, decide, claim as storeClaim, opened, addNote } from '../lib/store';
 
 const css = "body{margin:0}\na{color:var(--color-text-primary);text-decoration-color:var(--color-primary);text-underline-offset:3px;transition:text-decoration-color var(--duration-fast) var(--ease-standard)}a:hover{text-decoration-thickness:2px}\nbutton:focus-visible,a:focus-visible,select:focus-visible,[tabindex=\"-1\"]:focus{outline:var(--fc-ring-width) solid var(--color-primary);outline-offset:2px}\n.sk{background:var(--color-muted);border-radius:var(--radius-sm);animation:pulse var(--duration-slower) var(--ease-standard) infinite alternate}\n.seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-full);background:var(--color-surface-secondary);border:var(--fc-hairline) solid var(--color-border-subtle)}\n.seg button{all:unset;box-sizing:border-box;min-height:36px;padding:0 var(--space-md);border-radius:var(--radius-full);font-size:var(--text-small);color:var(--color-text-secondary);cursor:pointer;display:inline-flex;align-items:center;transition:background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}\n.seg button:hover{color:var(--color-text-primary)}\n.seg button[aria-pressed=\"true\"]{background:var(--fc-panel);color:var(--color-text-primary);font-weight:600;box-shadow:var(--shadow-sm)}\n.seg button:focus-visible{outline:var(--fc-ring-width) solid var(--color-primary);outline-offset:2px}\n.rc{border:1px solid var(--nok-color-border-default);border-radius:var(--nok-spacing-radius-lg);padding:var(--nok-spacing-component-lg);background:var(--nok-color-background-surface)}\n.rc.on{border-color:var(--nok-color-border-focus);box-shadow:inset 0 0 0 1px var(--nok-color-border-focus);background:var(--nok-color-background-brand-subtle)}\n.rc.off{opacity:.6}";
 
@@ -12,20 +14,36 @@ class ReviewLogic extends React.Component<any, any> {
   constructor(props) {
     super(props);
     const st = props.start || '';
+    this.c = getCase(props.case); this.d = caseDetails(this.c);
+    const prior = !st && getState().decisions[this.c.id];
     const s = { choice: null, reason: '', note: '', step: 'choose', showErrors: false, open: { r1: true }, helpOpen: false, revealed: false, stale: (props.scenario === 'Stale evidence'), refreshed: false, caseNote: '', caseNoteErr: '', noteSaving: false, savedNotes: [], referral: 'pending', missingFixed: false, hoverWeek: -1, cxRange: 12, cxMeasure: 'value' };
     if (st === 'accept-choose') { s.choice = 'accept'; }
     if (st === 'accept-confirm') { s.choice = 'accept'; s.step = 'confirm'; }
     if (st === 'override-invalid') { s.choice = 'override'; s.note = 'Called'; s.showErrors = true; }
-    if (st === 'override-confirm') { s.choice = 'override'; s.reason = 'verified'; s.note = 'Called Daniel Whitmore on the number held on file at 14:15. He confirmed the invoice from Northgate and the new payee details.'; s.step = 'confirm'; }
+    if (st === 'override-confirm') { s.choice = 'override'; s.reason = 'verified'; s.note = 'Called Daniel Whitmore on the number held on file at 14:15. He confirmed the invoice from Northgate and the new payee details.'.replace('Daniel Whitmore', this.c.sender).replace('Northgate', this.c.payee.split(' ')[0]); s.step = 'confirm'; }
     if (st === 'submitting') { s.choice = 'override'; s.reason = 'verified'; s.note = 'Called customer on number held on file; invoice and payee confirmed.'; s.step = 'submitting'; }
     if (['accepted', 'pending', 'released', 'failed', 'unknown', 'referred'].indexOf(st) >= 0) { s.step = st; s.choice = st === 'accepted' ? 'accept' : (st === 'referred' ? null : 'override'); s.reason = 'verified'; }
     if (st === 'accepted-created') { s.step = 'accepted'; s.choice = 'accept'; s.referral = 'created'; }
+    if (prior) { s.step = prior.outcome; s.choice = prior.outcome === 'accepted' ? 'accept' : (prior.outcome === 'referred' ? null : 'override'); s.reason = prior.reason || 'verified'; s.note = prior.note || ''; s.referral = 'created'; }
     this.state = s;
     this.timers = [];
+  }
+  componentDidMount() {
+    const sc = this.props.scenario || 'Live case';
+    if (!this.props.start && ['Loading', 'Read-only (another analyst)', 'Resolved'].indexOf(sc) < 0) {
+      opened(this.c.id);
+      if (!this.c.by && !getState().decisions[this.c.id]) storeClaim([this.c.id]);
+    }
   }
   componentWillUnmount() { this.timers.forEach(clearTimeout); }
   componentDidUpdate(pp, ps) {
     if (ps && ps.step !== 'confirm' && this.state.step === 'confirm') { const el = document.getElementById('confirm-box'); if (el) el.focus(); }
+    // Record real decisions (not the canvas demo states opened with ?start=) so the queue and reports see them.
+    const outcomes = ['accepted', 'pending', 'released', 'failed', 'unknown', 'referred'];
+    if (!this.props.start && ps && ps.step !== this.state.step && outcomes.indexOf(this.state.step) >= 0) {
+      decide(this.c.id, this.state.step, this.state.reason, this.state.note.trim());
+    }
+    if (ps && this.state.savedNotes.length > ps.savedNotes.length) addNote(this.c.id);
   }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
   renderVals() {
@@ -37,7 +55,8 @@ class ReviewLogic extends React.Component<any, any> {
     const isResolved = sc === 'Resolved';
     const missing = sc === 'Missing evidence' && !s.missingFixed;
     const restricted = sc === 'Override not permitted';
-    const noConfidence = sc === 'Confidence unavailable';
+    const noConfidence = sc === 'Confidence unavailable' || this.c.conf == null;
+    const C = this.c, D = this.d, AMT = gbp(C.amt);
     const staleBlocking = s.stale;
     const isAccept = s.choice === 'accept';
     const isOverride = s.choice === 'override';
@@ -60,12 +79,20 @@ class ReviewLogic extends React.Component<any, any> {
     const overrideValid = !!s.reason && len >= minLen && len <= 2000;
     const reasonNames = { known: 'Known legitimate activity', verified: 'Verified customer confirmation', data: 'Incorrect source data', context: 'Contextual evidence not modelled', other: 'Other' };
 
-    const rs = [
+    const rsAll = [
       { id: 'r1', kind: 'risk', title: 'Unusual amount', summary: 'This payment is 6.4 times the sender’s median outgoing payment over the previous 90 days.', observed: 'GBP 4,850.00', baseline: 'Median GBP 758.00 (90 days, 41 payments)', source: 'Transaction history service', at: '12 Dec 2026, 14:01:48 GMT' },
       { id: 'r2', kind: 'risk', title: 'New beneficiary', summary: 'Beneficiary added 18 minutes before payment initiation.', observed: 'Payee added 13:43:51 GMT', baseline: 'Not available', source: 'Payee management service', at: '12 Dec 2026, 13:43:51 GMT' },
       { id: 'r3', kind: 'risk', title: 'Payment velocity', summary: 'Four outgoing payments initiated within 12 minutes.', observed: '4 payments, 13:50–14:01 GMT', baseline: 'At most 2 payments in any hour (90 days)', source: 'Payments ledger', at: '12 Dec 2026, 14:01:48 GMT' },
       { id: 'r4', kind: 'mitigating', title: 'Strong authentication passed', summary: 'Sender approved the payment with biometrics on their registered device.', observed: 'Biometric approval, device registered March 2023', baseline: 'Not available', source: 'Authentication service', at: '12 Dec 2026, 14:01:40 GMT' }
+      ,{ id: 'r6', kind: 'risk', title: 'Payee details changed', summary: 'The beneficiary’s account details were edited shortly before this payment.', observed: 'Sort code and account number changed 13:38 GMT', baseline: 'No changes in the previous 12 months', source: 'Payee management service', at: '12 Dec 2026, 13:38:12 GMT' },
+      { id: 'r7', kind: 'risk', title: 'Crypto exchange', summary: 'The beneficiary is a cryptocurrency exchange the sender hasn’t paid before.', observed: 'Beneficiary category: crypto exchange', baseline: 'No crypto payments in 90 days', source: 'Beneficiary classification service', at: '12 Dec 2026, 14:00:55 GMT' }
     ];
+    // The case's own reason ranks first; the canvas order is kept for the rest.
+    rsAll[0] = Object.assign({}, rsAll[0], C.id === 'PAY-10482' ? {} : { summary: 'This payment is ' + D.multiple + ' times the sender’s median outgoing payment over the previous 90 days.', observed: AMT, baseline: 'Median ' + gbp(D.median) + ' (90 days)' });
+    const lead = rsAll.find((r) => r.title === C.reason) || rsAll[0];
+    const rs = [lead].concat(rsAll.filter((r) => r !== lead && (r.kind !== 'risk' || ['r1', 'r2', 'r3'].indexOf(r.id) >= 0)).slice(0, 3));
+    rs.sort((a, b) => (a.kind === 'mitigating') - (b.kind === 'mitigating'));
+    rs[0] = Object.assign({}, rs[0], { id: 'r1' }); rs.forEach((r, i) => { if (i && r.id === 'r1') r.id = lead.id; });
     if (missing) rs.splice(3, 0, { id: 'r5', kind: 'missing', title: 'Device and location check', summary: 'Required evidence could not be loaded, so it is not shown.', source: 'Device intelligence service' });
     const tags = { risk: ['Raises risk', 'warning'], mitigating: ['Lowers risk', 'success'], missing: ['Source unavailable', 'error'] };
     const reasons = rs.map((r, i) => {
@@ -83,6 +110,8 @@ class ReviewLogic extends React.Component<any, any> {
 
     const weeksAll = [['16 Jun', 540, 2], ['23 Jun', 700, 3], ['30 Jun', 610, 2], ['7 Jul', 880, 3], ['14 Jul', 590, 2], ['21 Jul', 760, 3], ['28 Jul', 1020, 4], ['4 Aug', 650, 2], ['11 Aug', 720, 3], ['18 Aug', 580, 2], ['25 Aug', 940, 3], ['1 Sep', 690, 3], ['8 Sep', 810, 3], ['15 Sep', 600, 2],
       ['22 Sep', 620, 2], ['29 Sep', 910, 3], ['6 Oct', 540, 2], ['13 Oct', 1180, 4], ['20 Oct', 760, 3], ['27 Oct', 830, 3], ['3 Nov', 690, 2], ['10 Nov', 1950, 5], ['17 Nov', 720, 3], ['24 Nov', 880, 3], ['1 Dec', 650, 2], ['This week', 5610, 3]];
+    // Other cases: the same weekly shape, scaled to this sender's median, with this payment in the last week.
+    if (this.c.id !== 'PAY-10482') { const k = this.d.median / 758; weeksAll.forEach((w, i) => { w[1] = i === weeksAll.length - 1 ? Math.round(760 * k + this.c.amt) : Math.round(w[1] * k); }); }
     const h = React.createElement;
     // ---------- filter panel (shared by Case review and Fraud patterns) ----------
     const fpPanel = (o) => {
@@ -167,7 +196,8 @@ class ReviewLogic extends React.Component<any, any> {
     const nW = s.cxRange, isVal = s.cxMeasure === 'value', weeks = weeksAll.slice(-nW).map((w) => [w[0], isVal ? w[1] : w[2]]);
     const prior = weeks.slice(0, -1).map((w) => w[1]).sort((x, y) => x - y), med = prior.length % 2 ? prior[(prior.length - 1) / 2] : (prior[prior.length / 2 - 1] + prior[prior.length / 2]) / 2;
     const thisW = weeks[weeks.length - 1][1], priorMax = Math.max(...prior), maxIdx = weeks.findIndex((w) => w[1] === priorMax);
-    const cxMax = isVal ? 6000 : 6, cxTicks = isVal ? [0, 2000, 4000, 6000] : [0, 2, 4, 6];
+    const topV = Math.max(...weeks.map((w) => w[1])), stepV = Math.pow(10, Math.floor(Math.log10(topV / 3 || 1))) * ([1, 2, 2.5, 5, 10].find((m) => m * Math.pow(10, Math.floor(Math.log10(topV / 3 || 1))) * 3 >= topV) || 10);
+    const cxMax = isVal ? stepV * 3 : 6, cxTicks = isVal ? [0, stepV, stepV * 2, stepV * 3] : [0, 2, 4, 6];
     const unit = (v) => isVal ? 'GBP ' + v.toLocaleString('en-GB') : v + (v === 1 ? ' payment' : ' payments');
     const weeklyChart = barChart({ data: weeks.map((w, i) => { const [dd, mm] = w[0].split(' '); const prev = i ? weeks[i - 1][0].split(' ')[1] : ''; const last = i === weeks.length - 1;
         return [last ? 'This\nweek' : nW > 12 ? (mm !== prev && i < weeks.length - 2 ? dd + '\n' + mm : '') : dd + (mm !== prev ? '\n' + mm : ''), w[1], w[0]]; }),
@@ -222,7 +252,7 @@ class ReviewLogic extends React.Component<any, any> {
     }
     const cmd = done('Release command queued', 'CMD-7Q2K9 · 14:24:03 GMT');
     if (step === 'pending') { outcomeTitle = 'Override recorded. Release pending.'; outcomeBody = 'The payment is still held until the payment service confirms the release.'; outcomeTone = 'warning'; outcomeSteps = [decided, cmd, wait('Waiting for payment service', 'Checking every 3 seconds')]; }
-    if (step === 'released') { outcomeTitle = 'Payment released at 14:24:09 GMT.'; outcomeBody = 'The payment service confirmed the release of GBP 4,850.00 to account ending 4821.'; outcomeTone = 'success'; outcomeSteps = [decided, cmd, done('Payment released', 'Confirmed by payment service · FPS-0093KX')]; }
+    if (step === 'released') { outcomeTitle = 'Payment released at 14:24:09 GMT.'; outcomeBody = 'The payment service confirmed the release of ' + AMT + ' to account ending ' + C.acct + '.'; outcomeTone = 'success'; outcomeSteps = [decided, cmd, done('Payment released', 'Confirmed by payment service · FPS-0093KX')]; }
     if (step === 'failed') { outcomeTitle = 'Release failed. Payment remains held.'; outcomeBody = 'Your override is recorded, but the payment service rejected the release. Reference REL-7Q2K9.'; outcomeTone = 'error'; outcomeSteps = [decided, cmd, { label: 'Release failed', detail: 'Beneficiary bank unavailable · 14:24:11 GMT', state: 'Failed', tone: 'error' }]; }
     if (step === 'unknown') { outcomeTitle = 'Release status is being confirmed.'; outcomeBody = 'Do not submit another decision. We’re checking with the payment service using the original request.'; outcomeTone = 'warning'; outcomeSteps = [decided, cmd, wait('Status unknown', 'Reconciliation RCN-4410 · started 14:24:33 GMT')]; }
     if (step === 'referred') { outcomeTitle = 'Referred to supervisor. Payment remains held.'; outcomeBody = 'The case is escalated and your assignment has been released.'; outcomeSteps = [done('Escalation recorded', '14:24:03 GMT by you'), done('Payment status: Held', 'No funds moved')]; }
@@ -238,6 +268,9 @@ class ReviewLogic extends React.Component<any, any> {
     const F = NokGrid || {};
 
     const __r = {
+      c: C, d: D, amt: AMT, amtShort: poundsShort(C.amt), medShort: poundsShort(D.median),
+      relatedTitle: D.related.length ? (D.related.length + 1) + ' flagged payments from ' + (D.related.length + 1) + ' senders today.' : 'No other open cases pay this account.',
+      relatedBody: D.related.length ? 'Payee names differ on each case. This pattern can point to a mule account.' : 'This beneficiary hasn’t appeared in any other held payment.',
       yes: true, three: 3,
       themeId: this.props.theme === 'Dark' ? 'dark' : 'light',
       navLinks: [{ label: 'Case review', href: '#/cases', icon: 'briefcase', current: true }, { label: 'Fraud patterns', href: '#/patterns', icon: 'shield' }, { label: 'Reports', href: '#', icon: 'chart' }],
@@ -249,7 +282,7 @@ class ReviewLogic extends React.Component<any, any> {
       ownerText: isReadOnly ? 'Tomasz Nowak' : (isResolved ? 'Priya Shah (resolved)' : (isLoading ? 'Loading…' : 'You, claim active')),
       caseVersion: s.refreshed ? '8' : '7',
       assessedAt: s.refreshed ? '14:21:12' : '14:02:07',
-      destText: s.revealed ? 'Sort code 20-41-77 · 31964821' : 'Account ending 4821',
+      destText: s.revealed ? 'Sort code ' + D.sortCode + ' · ' + D.fullAcct : 'Account ending ' + C.acct,
       revealed: s.revealed,
       revealLabel: s.revealed ? 'Hide account details' : 'Reveal full details (logged)',
       toggleReveal: () => this.setState({ revealed: !this.state.revealed }),
@@ -277,7 +310,7 @@ class ReviewLogic extends React.Component<any, any> {
       pickAccept: () => this.setState({ choice: 'accept', showErrors: false }),
       pickOverride: () => { if (!overrideBlocked) this.setState({ choice: 'override' }); },
       overrideBlocked,
-      blockedText: restricted ? 'GBP 4,850.00 is above your release limit of GBP 2,500.00. Refer this case to a supervisor if you think it should be released.' : 'Required evidence (device and location check) is missing, so release is blocked. Retry the source or refer to a supervisor.',
+      blockedText: restricted ? AMT + ' is above your release limit of GBP 2,500.00. Refer this case to a supervisor if you think it should be released.' : 'Required evidence (device and location check) is missing, so release is blocked. Retry the source or refer to a supervisor.',
       showOverrideFields: isOverride,
       reason: s.reason,
       onReason: (e) => this.setState({ reason: e.target.value }),
@@ -295,7 +328,7 @@ class ReviewLogic extends React.Component<any, any> {
         this.setState({ step: 'confirm', showErrors: false });
       },
       showConfirm: step === 'confirm' || step === 'submitting',
-      confirmTitle: isOverride ? 'Override the AI recommendation and release GBP 4,850.00 to account ending 4821?' : 'Accept AI recommendation?',
+      confirmTitle: isOverride ? 'Override the AI recommendation and release ' + AMT + ' to account ending ' + C.acct + '?' : 'Accept AI recommendation?',
       confirmBody: isOverride ? 'Release is subject to final system checks. You can’t undo this here.' : 'This payment will remain held and be referred for investigation.',
       confirmLabel: submitting ? 'Saving decision…' : (isOverride ? 'Confirm override and release' : 'Confirm and keep held'),
       confirm: () => {
@@ -380,12 +413,12 @@ export default class Review extends ReviewLogic {
               <h1 className="fc-ph-title">
                 {"Payment review "}
                 <span className="fc-count">
-                  {"PAY-10482"}
+                  {v.c.id}
                 </span>
               </h1>
               {" "}
               <p className="fc-ph-sub">
-                {"GBP 4,850.00 to Northgate Trade Supplies Ltd"}
+                {v.amt + " to " + v.c.payee}
               </p>
               {" "}
             </div>
@@ -502,10 +535,10 @@ export default class Review extends ReviewLogic {
                           {"Sender"}
                         </dt>
                         <dd style={{"margin":"0"}}>
-                          {"Daniel Whitmore"}
+                          {v.c.sender}
                         </dd>
                         <dd className="body-sm" style={{"margin":"0","color":"var(--color-text-secondary)"}}>
-                          {"Current account ending 4417"}
+                          {"Current account ending " + v.c.senderAcct}
                         </dd>
                       </div>
                       {" "}
@@ -514,7 +547,7 @@ export default class Review extends ReviewLogic {
                           {"Beneficiary"}
                         </dt>
                         <dd style={{"margin":"0"}}>
-                          {"Northgate Trade Supplies Ltd"}
+                          {v.c.payee}
                         </dd>
                         {" "}
                         <dd className="code" style={{"margin":"0","color":"var(--color-text-secondary)"}}>
@@ -546,7 +579,7 @@ export default class Review extends ReviewLogic {
                           {"Reference"}
                         </dt>
                         <dd style={{"margin":"0"}}>
-                          {"INV 2291"}
+                          {v.d.reference}
                         </dd>
                       </div>
                       {" "}
@@ -555,7 +588,7 @@ export default class Review extends ReviewLogic {
                           {"Case"}
                         </dt>
                         <dd className="code" style={{"margin":"0"}}>
-                          {"CASE-20481 · v"}{v.caseVersion}
+                          {v.d.caseRef + " · v"}{v.caseVersion}
                         </dd>
                       </div>
                       {" "}
@@ -564,7 +597,7 @@ export default class Review extends ReviewLogic {
                           {"Balance after"}
                         </dt>
                         <dd style={{"margin":"0"}}>
-                          {"GBP 212.18"}
+                          {"GBP " + v.d.balanceAfter.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
                         </dd>
                       </div>
                       {" "}
@@ -607,7 +640,7 @@ export default class Review extends ReviewLogic {
                         </div>
                         {" "}
                         <div className="body-sm" style={{"color":"var(--color-text-secondary)","marginTop":"var(--space-sm)"}}>
-                          {"Risk score 912 on the model’s 0–1,000 scale (separate from confidence)."}
+                          {"Risk score " + v.d.riskScore + " on the model’s 0–1,000 scale (separate from confidence)."}
                         </div>
                         {" "}
                       </div>
@@ -631,10 +664,10 @@ export default class Review extends ReviewLogic {
                             {" "}
                             <div style={{"display":"flex","alignItems":"baseline","gap":"var(--space-sm)","marginTop":"var(--space-xs)","lineHeight":"1.2"}}>
                               <span className="stat" style={{"lineHeight":"1.2"}}>
-                                {"87%"}
+                                {v.c.conf + "%"}
                               </span>
                               <span className="body-strong">
-                                {"High"}
+                                {v.d.confWord}
                               </span>
                             </div>
                             {" "}
@@ -818,13 +851,13 @@ export default class Review extends ReviewLogic {
                     {" "}
                     <div className="kpis kpis-row" role="group" aria-label="Case metrics" style={{"marginBottom":"var(--space-lg)"}}>
                       {" "}
-                      <NokGrid.Kpi size="md" value="£4,850" label="This payment" title="This payment: £4,850" />
+                      <NokGrid.Kpi size="md" value={v.amtShort} label="This payment" title={"This payment: " + v.amtShort} />
                       {" "}
-                      <NokGrid.Kpi size="md" value="£758" label="Sender’s 90-day median" title="Sender’s median payment over 90 days: £758" />
+                      <NokGrid.Kpi size="md" value={v.medShort} label="Sender’s 90-day median" title={"Sender’s median payment over 90 days: " + v.medShort} />
                       {" "}
-                      <NokGrid.Kpi size="md" value="6.4×" label="Larger than usual" title="6.4 times larger than usual" />
+                      <NokGrid.Kpi size="md" value={v.d.multiple + "×"} label="Larger than usual" title={v.d.multiple + " times larger than usual"} />
                       {" "}
-                      <NokGrid.Kpi size="md" value="3" label="Open cases to …4821" title="Open cases to account ending 4821: 3" />
+                      <NokGrid.Kpi size="md" value={String(v.d.related.length + 1)} label={"Open cases to …" + v.c.acct} title={"Open cases to account ending " + v.c.acct + ": " + (v.d.related.length + 1)} />
                       {" "}
                     </div>
                     {" "}
@@ -865,39 +898,24 @@ export default class Review extends ReviewLogic {
                       <div style={{"flex":"2 1 260px","minWidth":"0","display":"flex","flexDirection":"column","gap":"var(--space-sm)"}}>
                         {" "}
                         <div className="body-strong">
-                          {"Account ending 4821 in other open cases"}
+                          {"Account ending " + v.c.acct + " in other open cases"}
                         </div>
                         {" "}
                         <div className="cx-fill">
-                          <NokGrid.Alert className="nk-fill" variant="warning" title="3 flagged payments from 3 senders in 2 hours." description="Payee names differ on each case. This pattern can point to a mule account." />
+                          <NokGrid.Alert className="nk-fill" variant={v.d.related.length ? "warning" : "info"} title={v.relatedTitle} description={v.relatedBody} />
                         </div>
                         {" "}
                         <ul className="body-sm" style={{"listStyle":"none","margin":"0","padding":"0","borderTop":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
                           {" "}
-                          <li style={{"display":"flex","justifyContent":"space-between","gap":"var(--space-sm)","padding":"var(--space-sm) 0","borderBottom":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
-                            <span>
-                              <span className="code">
-                                {"PAY-10477"}
+                          {v.d.related.map((r: any) => (
+                            <li key={r.id} style={{"display":"flex","justifyContent":"space-between","gap":"var(--space-sm)","padding":"var(--space-sm) 0","borderBottom":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
+                              <span>
+                                <a className="code" href={"#/review?case=" + r.id}>{r.id}</a>
+                                {" paid as “" + r.payee + "”"}
                               </span>
-                              {" paid as “J. Okoro”"}
-                            </span>
-                            <span>
-                              {"GBP 1,200.00"}
-                            </span>
-                          </li>
-                          {" "}
-                          <li style={{"display":"flex","justifyContent":"space-between","gap":"var(--space-sm)","padding":"var(--space-sm) 0","borderBottom":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
-                            <span>
-                              <span className="code">
-                                {"PAY-10466"}
-                              </span>
-                              {" paid as “M. Ferreira”"}
-                            </span>
-                            <span>
-                              {"GBP 640.00"}
-                            </span>
-                          </li>
-                          {" "}
+                              <span>{"GBP " + r.amt.toLocaleString("en-GB", { minimumFractionDigits: 2 })}</span>
+                            </li>
+                          ))}
                         </ul>
                         {" "}
                         <dl className="body-sm" style={{"margin":"0","display":"grid","gridTemplateColumns":"repeat(2, minmax(0, 1fr))","gap":"var(--space-sm) var(--space-md)"}}>
@@ -1013,7 +1031,7 @@ export default class Review extends ReviewLogic {
                           </div>
                           {" "}
                           <div className={v.ovrClass}>
-                            <NokGrid.Radio name="decision" value="override" label="Override and release" helperText="Request release of GBP 4,850.00. Needs a reason and a note." checked={v.isOverride} state={v.ovrState} onChange={v.pickOverride} ariaDescribedby="ovr-block" />
+                            <NokGrid.Radio name="decision" value="override" label="Override and release" helperText={"Request release of " + v.amt + ". Needs a reason and a note."} checked={v.isOverride} state={v.ovrState} onChange={v.pickOverride} ariaDescribedby="ovr-block" />
                           </div>
                           {" "}
                         </fieldset>
@@ -1106,21 +1124,21 @@ export default class Review extends ReviewLogic {
                                       {"Payment"}
                                     </dt>
                                     <dd className="code" style={{"margin":"0"}}>
-                                      {"PAY-10482"}
+                                      {v.c.id}
                                     </dd>
                                     {" "}
                                     <dt style={{"color":"var(--color-text-secondary)"}}>
                                       {"Amount"}
                                     </dt>
                                     <dd style={{"margin":"0"}}>
-                                      {"GBP 4,850.00"}
+                                      {v.amt}
                                     </dd>
                                     {" "}
                                     <dt style={{"color":"var(--color-text-secondary)"}}>
                                       {"To"}
                                     </dt>
                                     <dd style={{"margin":"0"}}>
-                                      {"Account ending 4821"}
+                                      {"Account ending " + v.c.acct}
                                     </dd>
                                     {" "}
                                     <dt style={{"color":"var(--color-text-secondary)"}}>
