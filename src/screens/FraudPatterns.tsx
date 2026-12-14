@@ -618,7 +618,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
                 {"Beneficiary hotspots"}
               </h2>
               <p className="fc-ph-sub">
-                {"Accounts that appear in two or more flagged payments in the last 7 days. Not affected by the filters."}
+                {"Accounts that appear in two or more flagged payments in the last 7 days."}
               </p>
             </div>
             {" "}
