@@ -18,6 +18,12 @@ Other commands:
 - `npm run build`: type-check and build a static site into `dist/`
 - `npm run preview`: serve the built site locally
 
+## Live site
+
+Every push to the default branch builds the app and publishes it to GitHub Pages (`.github/workflows/deploy.yml`), at https://erastus-o.github.io/FraudChek/.
+
+One-time setup: in the repository's Settings, open Pages and set "Build and deployment" source to "GitHub Actions". Then re-run the latest "Deploy to GitHub Pages" workflow from the Actions tab, or push any change.
+
 ## Screens
 
 The app uses hash routes, so any screen or state can be opened by its link.
