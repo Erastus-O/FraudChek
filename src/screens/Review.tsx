@@ -174,7 +174,7 @@ class ReviewLogic extends React.Component<any, any> {
         const cx = ml + slot * i + slot / 2, x = cx - bw / 2, y = Y(d[1]), on = o.hover === i, em = on || o.emph === i;
         g.push(h('g', { key: 'b' + i, tabIndex: 0, 'aria-label': o.tip(d), onMouseEnter: () => o.setHover(i), onMouseLeave: () => o.setHover(-1), onFocus: () => o.setHover(i), onBlur: () => o.setHover(-1), style: { cursor: 'default', outline: 'none' } },
           h('rect', { x: cx - slot / 2, y: mt - 24, width: slot, height: ph + 24 + mb, style: { fill: 'transparent' } }),
-          h('path', { d: top(x, mt, bw, ph), style: { fill: 'color-mix(in srgb, ' + o.color + ' ' + (on ? 18 : 11) + '%, transparent)' } }),
+          h('rect', { x: x, y: mt, width: bw, height: ph, style: { fill: 'color-mix(in srgb, var(--nok-color-text-secondary) ' + (on ? 18 : 10) + '%, transparent)' } }),
           h('path', { d: top(x, y, bw, Math.max(2, mt + ph - y)), style: { fill: o.color, opacity: o.hover >= 0 && !on ? 0.75 : 1 } }),
           (!o.showVal || o.showVal(i)) && h('text', { x: cx, y: y - 8, textAnchor: 'middle', style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12, fontWeight: em ? 700 : 500, stroke: 'var(--fc-panel)', strokeWidth: 4, strokeLinejoin: 'round', paintOrder: 'stroke' }, txt) }, o.fmt(d[1])),
           h('text', { x: cx, y: mt + ph + 20, textAnchor: 'middle', style: Object.assign({ fill: em ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', fontSize: 12, fontWeight: em ? 600 : 400 }, txt) }, String(d[0]).split('\n').map((t, k) => h('tspan', { key: k, x: cx, dy: k ? 15 : 0 }, t)))));
