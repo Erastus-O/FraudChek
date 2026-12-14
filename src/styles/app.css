@@ -366,3 +366,6 @@ svg.fc-svg-chart text.fc-keep tspan { font-size: inherit !important; }
 
 /* Sidebar navigation: Medium. NokGridCore sets the weight inline, hence !important. */
 .nk-side .flex-1.overflow-hidden.text-ellipsis, .nk-side .truncate[style*="uppercase"] { font-weight: var(--fc-w-title) !important; }
+
+/* Decision options on Payment review: option names in Medium (inline weight from NokGridCore). */
+fieldset .rc .text-text-primary { font-weight: var(--fc-w-title) !important; }
