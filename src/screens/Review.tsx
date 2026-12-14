@@ -971,62 +971,9 @@ export default class Review extends ReviewLogic {
                     {" "}
                   </section>
                   {" "}
-                  <section aria-labelledby="nt-h" style={{"background":"var(--fc-panel)","border":"var(--fc-hairline) solid var(--color-border-subtle)","borderRadius":"var(--radius-md)","padding":"var(--space-lg)"}}>
-                    {" "}
-                    <h2 id="nt-h" className="heading-3" style={{"margin":"0 0 var(--space-md)"}}>
-                      {"Notes and history"}
-                    </h2>
-                    {" "}
-                    {v.canNote ? (
-                      <>
-                        {" "}
-                        <div style={{"display":"flex","flexDirection":"column","gap":"var(--space-sm)","marginBottom":"var(--space-lg)"}}>
-                          {" "}
-                          <NokGrid.TextArea leadingLabel="Case note" helperText={v.caseNoteHelp} state={v.caseNoteState} value={v.caseNote} onChange={v.onCaseNote} />
-                          {" "}
-                          <div>
-                            <NokGrid.Button variant="tertiary" size="sm" onClick={v.saveCaseNote}>
-                              {v.saveNoteLabel}
-                            </NokGrid.Button>
-                          </div>
-                          {" "}
-                        </div>
-                        {" "}
-                      </>
-                    ) : null}
-                    {" "}
-                    <ol style={{"listStyle":"none","margin":"0","padding":"0"}}>
-                      {" "}
-                      {(v.history || []).map((h: any, h_i: number) => (
-                        <React.Fragment key={h_i}>
-                          {" "}
-                          <li style={{"display":"grid","gridTemplateColumns":"88px minmax(0, 1fr)","gap":"var(--space-md)","padding":"var(--space-sm) 0","borderTop":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
-                            {" "}
-                            <span className="code" style={{"color":"var(--color-text-secondary)"}}>
-                              {h.time}{" GMT"}
-                            </span>
-                            {" "}
-                            <div>
-                              <div className="body-sm" style={{"fontWeight":"600"}}>
-                                {h.who}
-                              </div>
-                              <div style={{"whiteSpace":"pre-wrap","overflowWrap":"anywhere"}}>
-                                {h.text}
-                              </div>
-                            </div>
-                            {" "}
-                          </li>
-                          {" "}
-                        </React.Fragment>
-                      ))}
-                      {" "}
-                    </ol>
-                    {" "}
-                  </section>
-                  {" "}
                 </div>
                 {" "}
-                <aside aria-labelledby="dec-h" style={{"flex":"1 1 340px","minWidth":"0","position":"sticky","top":"var(--space-md)"}}>
+                <aside aria-label="Decision, notes and history" style={{"flex":"1 1 340px","minWidth":"0","display":"flex","flexDirection":"column","gap":"var(--space-lg)"}}>
                   {" "}
                   <section style={{"background":"var(--fc-panel)","border":"var(--fc-hairline) solid var(--color-border-subtle)","borderRadius":"var(--radius-md)","padding":"var(--space-lg)","boxShadow":"var(--shadow-md)"}}>
                     {" "}
@@ -1328,6 +1275,59 @@ export default class Review extends ReviewLogic {
                         {" "}
                       </>
                     ) : null}
+                    {" "}
+                  </section>
+                  {" "}
+                  <section aria-labelledby="nt-h" style={{"background":"var(--fc-panel)","border":"var(--fc-hairline) solid var(--color-border-subtle)","borderRadius":"var(--radius-md)","padding":"var(--space-lg)"}}>
+                    {" "}
+                    <h2 id="nt-h" className="heading-3" style={{"margin":"0 0 var(--space-md)"}}>
+                      {"Notes and history"}
+                    </h2>
+                    {" "}
+                    {v.canNote ? (
+                      <>
+                        {" "}
+                        <div style={{"display":"flex","flexDirection":"column","gap":"var(--space-sm)","marginBottom":"var(--space-lg)"}}>
+                          {" "}
+                          <NokGrid.TextArea leadingLabel="Case note" helperText={v.caseNoteHelp} state={v.caseNoteState} value={v.caseNote} onChange={v.onCaseNote} />
+                          {" "}
+                          <div>
+                            <NokGrid.Button variant="tertiary" size="sm" onClick={v.saveCaseNote}>
+                              {v.saveNoteLabel}
+                            </NokGrid.Button>
+                          </div>
+                          {" "}
+                        </div>
+                        {" "}
+                      </>
+                    ) : null}
+                    {" "}
+                    <ol style={{"listStyle":"none","margin":"0","padding":"0"}}>
+                      {" "}
+                      {(v.history || []).map((h: any, h_i: number) => (
+                        <React.Fragment key={h_i}>
+                          {" "}
+                          <li style={{"display":"grid","gridTemplateColumns":"64px minmax(0, 1fr)","gap":"var(--space-sm)","padding":"var(--space-sm) 0","borderTop":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
+                            {" "}
+                            <span className="code" style={{"color":"var(--color-text-secondary)"}}>
+                              {h.time}{" GMT"}
+                            </span>
+                            {" "}
+                            <div>
+                              <div className="body-sm" style={{"fontWeight":"600"}}>
+                                {h.who}
+                              </div>
+                              <div style={{"whiteSpace":"pre-wrap","overflowWrap":"anywhere"}}>
+                                {h.text}
+                              </div>
+                            </div>
+                            {" "}
+                          </li>
+                          {" "}
+                        </React.Fragment>
+                      ))}
+                      {" "}
+                    </ol>
                     {" "}
                   </section>
                   {" "}
