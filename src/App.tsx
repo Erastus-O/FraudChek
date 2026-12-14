@@ -19,7 +19,13 @@ function readHash() {
 
 export default function App() {
   const [route, setRoute] = useState(readHash);
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('fc.theme') === 'Dark' ? 'Dark' : 'Light'));
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      return localStorage.getItem('fc.theme') === 'Dark' ? 'Dark' : 'Light';
+    } catch {
+      return 'Light'; // storage blocked, e.g. in a sandboxed frame
+    }
+  });
 
   useEffect(() => {
     const onHash = () => {
@@ -31,7 +37,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('fc.theme', theme);
+    try {
+      localStorage.setItem('fc.theme', theme);
+    } catch {
+      /* storage blocked */
+    }
     document.documentElement.setAttribute('data-theme', theme === 'Dark' ? 'dark' : 'light');
   }, [theme]);
 
