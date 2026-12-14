@@ -1,0 +1,11 @@
+/* Prototype-only helpers: the floating tools and the states index. Not part of the product UI. */
+.shell-tools{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;align-items:center;padding:6px;border-radius:999px;background:var(--nok-color-background-surface,#fff);border:1px solid var(--nok-color-border-default,#d9d9d9);box-shadow:0 4px 16px rgba(0,0,0,.08);font-family:var(--nok-typography-font-family-body,Roboto),sans-serif;font-size:13px}
+.shell-tools a,.shell-tools button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;color:var(--nok-color-text-primary,#141414)}
+.shell-tools a:hover,.shell-tools button:hover{background:var(--nok-color-background-sunken,#f5f5f5)}
+.shell-tools a:focus-visible,.shell-tools button:focus-visible{outline:2px solid var(--nok-color-border-focus,#e8590c)}
+.states{max-width:880px;margin:0 auto;padding:48px 24px 96px;font-family:var(--nok-typography-font-family-body,Roboto),sans-serif;color:var(--nok-color-text-primary);min-height:100vh;box-sizing:border-box;background:var(--nok-color-background-default,#fafafa)}
+.states h1{font-family:var(--nok-typography-font-family-display,'Plus Jakarta Sans'),sans-serif;font-size:28px;margin:0 0 8px}
+.states h2{font-size:18px;margin:32px 0 8px}
+.states ul{margin:0;padding-left:20px;line-height:1.9}
+.states li span{color:var(--nok-color-text-secondary)}
+.states a{color:var(--nok-color-text-brand)}
