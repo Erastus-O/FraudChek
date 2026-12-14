@@ -206,7 +206,7 @@ export default class Chekr extends ChekrLogic {
           {" "}
           <NokGrid.Sidebar showBorder={v.nkYes}>
             {" "}
-            <NokGrid.SidebarHeader showLogo={v.nkNo} showTitle={v.nkNo} showSubtext={v.nkNo} showChevron={v.nkNo} />
+            <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
             {" "}
             <NokGrid.SidebarContent>
               {" "}
