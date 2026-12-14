@@ -207,44 +207,65 @@ class ReviewLogic extends React.Component<any, any> {
       return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria, style: { display: 'block', overflow: 'visible' } }, g);
     };
     const kfmt = (v) => v >= 1000 ? (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k' : String(v);
-    const nW = s.cxRange, isVal = true, weeks = weeksAll.slice(-nW).map((w) => [w[0], w[1]]), counts = weeksAll.slice(-nW).map((w) => w[2]);
-    const prior = weeks.slice(0, -1).map((w) => w[1]).sort((x, y) => x - y), med = prior.length % 2 ? prior[(prior.length - 1) / 2] : (prior[prior.length / 2 - 1] + prior[prior.length / 2]) / 2;
+    // Date range: a preset (last N weeks) or custom From/To dates. Weeks overlapping the range are shown.
+    const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+    const wkStart = (lbl) => lbl === 'This week' ? new Date(2026, 11, 8) : new Date(2026, MON[lbl.split(' ')[1]], Number(lbl.split(' ')[0]));
+    const pad2 = (x) => String(x).padStart(2, '0');
+    const isoD = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    const fromIso = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+    const dayFmt = (d) => d.getDate() + ' ' + Object.keys(MON)[d.getMonth()];
+    const TODAY = new Date(2026, 11, 14), DMIN = isoD(wkStart(weeksAll[0][0])), DMAX = isoD(TODAY);
+    const wkEnd = (lbl) => { const e = new Date(wkStart(lbl)); e.setDate(e.getDate() + 6); return e > TODAY ? TODAY : e; };
+    const pickWeeks = (r) => { let idx = weeksAll.map((w, i) => i);
+      if (r.from && r.to) { const f = fromIso(r.from), t = fromIso(r.to); idx = idx.filter((i) => wkStart(weeksAll[i][0]) <= t && wkEnd(weeksAll[i][0]) >= f); }
+      else idx = idx.slice(-r.range);
+      return idx.length ? idx : [weeksAll.length - 1]; };
+    const rangeName = (r) => { const idx = pickWeeks(r); return dayFmt(r.from ? fromIso(r.from) : wkStart(weeksAll[idx[0]][0])) + ' – ' + dayFmt(r.to ? fromIso(r.to) : wkEnd(weeksAll[idx[idx.length - 1]][0])); };
+    const cur = { range: s.cxRange, from: s.cxFrom || '', to: s.cxTo || '' }, sel = pickWeeks(cur);
+    const nW = sel.length, isVal = true, weeks = sel.map((i) => [weeksAll[i][0], weeksAll[i][1]]), counts = sel.map((i) => weeksAll[i][2]);
+    const thisIdx = weeks.findIndex((w) => w[0] === 'This week');
+    const prior = weeks.filter((w) => w[0] !== 'This week').concat(weeks.length === 1 ? weeks : []).map((w) => w[1]).sort((x, y) => x - y), med = prior.length % 2 ? prior[(prior.length - 1) / 2] : (prior[prior.length / 2 - 1] + prior[prior.length / 2]) / 2;
     const thisW = weeks[weeks.length - 1][1], priorMax = Math.max(...prior), maxIdx = weeks.findIndex((w) => w[1] === priorMax);
     const topV = Math.max(...weeks.map((w) => w[1])), stepV = Math.pow(10, Math.floor(Math.log10(topV / 3 || 1))) * ([1, 2, 2.5, 5, 10].find((m) => m * Math.pow(10, Math.floor(Math.log10(topV / 3 || 1))) * 3 >= topV) || 10);
     const cxMax = isVal ? stepV * 3 : 6, cxTicks = isVal ? [0, stepV, stepV * 2, stepV * 3] : [0, 2, 4, 6];
     const unit = (v) => isVal ? 'GBP ' + v.toLocaleString('en-GB') : v + (v === 1 ? ' payment' : ' payments');
-    const weeklyChart = barChart({ data: weeks.map((w, i) => { const [dd, mm] = w[0].split(' '); const prev = i ? weeks[i - 1][0].split(' ')[1] : ''; const last = i === weeks.length - 1;
+    const weeklyChart = barChart({ data: weeks.map((w, i) => { const [dd, mm] = w[0].split(' '); const prev = i ? weeks[i - 1][0].split(' ')[1] : ''; const last = w[0] === 'This week';
         return [last ? 'This\nweek' : nW > 12 ? (mm !== prev && i < weeks.length - 2 ? dd + '\n' + mm : '') : dd + (mm !== prev ? '\n' + mm : ''), w[1], w[0], counts[i]]; }),
-      W: 600, H: 256, mb: 44, max: cxMax, ticks: cxTicks, fmt: isVal ? kfmt : (v) => String(v), showVal: (i) => i === weeks.length - 1, // other weeks' values are in the hover tooltip; labels would collide with the line
-      color: 'var(--color-primary)', emph: weeks.length - 1, legend: 'Total value (GBP)',
+      W: 600, H: 256, mb: 44, max: cxMax, ticks: cxTicks, fmt: isVal ? kfmt : (v) => String(v), showVal: (i) => i === thisIdx, // other weeks' values are in the hover tooltip; labels would collide with the line
+      color: 'var(--color-primary)', emph: thisIdx, legend: 'Total value (GBP)',
       line: { data: counts, max: 6, ticks: [0, 2, 4, 6], color: 'var(--color-text-primary)', axis: 'Payments', legend: 'Number of payments' }, hover: s.hoverWeek, setHover: (i) => this.setState({ hoverWeek: i }),
       tip: (d) => (d[2] === 'This week' ? 'This week' : 'Week of ' + d[2]) + ': ' + unit(d[1]) + ' · ' + d[3] + (d[3] === 1 ? ' payment' : ' payments'), ref: { v: med, label: 'Median ' + (isVal ? kfmt(Math.round(med)) : med) },
-      aria: 'Sender’s weekly outgoing totals as bars and number of payments as a line, last ' + nW + ' weeks. Median of earlier weeks ' + unit(med) + '. This week ' + unit(thisW) + ' in ' + counts[counts.length - 1] + ' payments, including this payment.' });
+      aria: 'Sender’s weekly outgoing totals as bars and number of payments as a line, ' + rangeName(cur) + '. Median of earlier weeks ' + unit(med) + '. This week ' + unit(thisW) + ' in ' + counts[counts.length - 1] + ' payments, including this payment.' });
     const cxVals = {
       cxTitle: 'Sender’s outgoing payments, weekly value and count',
-      cxSub: 'This week includes this payment.',
+      cxSub: thisIdx >= 0 ? 'This week includes this payment.' : '',
       cxFilterOpen: s.cxFpOpen ? 'true' : 'false',
-      cxFilterLabel: nW !== 12 ? 'Filter · 1' : 'Filter',
+      cxFilterLabel: rangeName(cur),
       cxShowing: 'Showing: last ' + nW + ' weeks',
       cxToggle: () => s.cxFpOpen ? this.setState({ cxFpOpen: false, cxMenu: null, cxDraft: null }) : this.setState({ cxFpOpen: true, cxMenu: null, cxDraft: null }),
       cxFp: (() => {
         if (!s.cxFpOpen) return null;
-        const dr = s.cxDraft || { range: nW, measure: s.cxMeasure };
+        const dr = s.cxDraft || { range: s.cxRange, custom: !!s.cxFrom, from: s.cxFrom || '', to: s.cxTo || '' };
         const setDr = (o, extra) => this.setState(Object.assign({ cxDraft: Object.assign({}, dr, o) }, extra || {}));
         const menu = (id) => () => this.setState({ cxMenu: s.cxMenu === id ? null : id });
-        const MW = { value: 'Total value (GBP)', count: 'Number of payments' };
         const close = () => this.setState({ cxFpOpen: false, cxMenu: null, cxDraft: null });
-        const dirty = dr.range !== 12;
+        const dirty = dr.custom || dr.range !== 12;
+        const err = dr.custom && dr.from && dr.to && dr.from > dr.to ? 'The start date must be on or before the end date.' : '';
+        const customOk = dr.custom && !!dr.from && !!dr.to && !err;
+        const apply = () => { if (dr.custom && !customOk) return; this.setState(dr.custom ? { cxFrom: dr.from, cxTo: dr.to, cxFpOpen: false, cxMenu: null, cxDraft: null, hoverWeek: -1 } : { cxRange: dr.range, cxFrom: '', cxTo: '', cxFpOpen: false, cxMenu: null, cxDraft: null, hoverWeek: -1 }); };
         const csvOut = () => {
           const lines = [['Week starting', 'Total value GBP', 'Payments']].concat(weeks.map((w, i) => [w[0], w[1], counts[i]]));
           try { const blob = new Blob([lines.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = 'sender-weekly-payments.csv'; el.click(); } catch (e) {}
         };
-        return fpPanel({ title: 'Filter', theme: this.props.theme === 'Dark' ? 'dark' : 'light', onClose: close, fields: [
-          { type: 'menu', id: 'cxp', label: 'Period', value: 'Last ' + dr.range + ' weeks', open: s.cxMenu === 'cxp', onToggle: menu('cxp'),
-            chips: [12, 26].map((n) => ({ label: 'Last ' + n + ' weeks', on: dr.range === n, pick: () => setDr({ range: n }, { cxMenu: null }) })) }
+        return fpPanel({ title: 'Date range', theme: this.props.theme === 'Dark' ? 'dark' : 'light', onClose: close, fields: [
+          { type: 'menu', id: 'cxp', label: 'Date range', value: dr.custom ? (customOk ? rangeName({ from: dr.from, to: dr.to }) : 'Custom range') : 'Last ' + dr.range + ' weeks', open: s.cxMenu === 'cxp', onToggle: menu('cxp'),
+            chips: [4, 12, 26].map((n) => ({ label: 'Last ' + n + ' weeks', on: !dr.custom && dr.range === n, pick: () => setDr({ range: n, custom: false }, { cxMenu: null }) }))
+              .concat([{ label: 'Custom range', on: dr.custom, pick: () => setDr({ custom: true, from: dr.from || isoD(wkStart(weeksAll[sel[0]][0])), to: dr.to || DMAX }) }]),
+            custom: { on: dr.custom, type: 'date', min: DMIN, max: DMAX, fromLabel: 'From', toLabel: 'To', from: dr.from, to: dr.to,
+              onFrom: (v) => setDr({ from: v }), onTo: (v) => setDr({ to: v }), error: err, canApply: customOk, apply } }
         ],
-          left: dirty ? { label: 'Reset', onClick: () => setDr({ range: 12, measure: 'value' }, { cxMenu: null }) } : { label: 'Download report', onClick: csvOut },
-          primary: { label: 'Show results', onClick: () => this.setState({ cxRange: dr.range, cxMeasure: dr.measure, cxFpOpen: false, cxMenu: null, cxDraft: null, hoverWeek: -1 }) } });
+          left: dirty ? { label: 'Reset', onClick: () => setDr({ range: 12, custom: false, from: '', to: '' }, { cxMenu: null }) } : { label: 'Download report', onClick: csvOut },
+          primary: { label: 'Show results', disabled: dr.custom && !customOk, onClick: apply } });
       })()
     };
 
@@ -885,10 +906,11 @@ export default class Review extends ReviewLogic {
                         {" "}
                         <div style={{"display":"flex","flexWrap":"wrap","alignItems":"center","justifyContent":"flex-end","gap":"var(--space-sm) var(--space-md)","marginBottom":"var(--space-md)"}}>
                           {" "}
-                          <button type="button" className="fp-tbtn" aria-expanded={v.cxFilterOpen} aria-haspopup="dialog" onClick={v.cxToggle}>
+                          <button type="button" className="fp-tbtn" aria-label={"Date range: " + v.cxFilterLabel} aria-expanded={v.cxFilterOpen} aria-haspopup="dialog" onClick={v.cxToggle}>
                             {" "}
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z" />
+                              <rect x="3" y="4" width="18" height="18" rx="2" />
+                              <path d="M16 2v4M8 2v4M3 10h18" />
                             </svg>
                             {" "}{v.cxFilterLabel}{" "}
                           </button>
