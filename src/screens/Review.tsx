@@ -181,7 +181,21 @@ class ReviewLogic extends React.Component<any, any> {
       });
       if (o.ref) {
         g.push(h('line', { key: 'ref', x1: ml, x2: W - mr, y1: Y(o.ref.v), y2: Y(o.ref.v), style: { stroke: 'var(--color-text-secondary)', strokeWidth: 1.5, strokeDasharray: '6 4', pointerEvents: 'none' } }));
-        g.push(h('text', { key: 'reft', x: W - mr + 8, y: Y(o.ref.v) + 4, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12, pointerEvents: 'none' }, txt) }, o.ref.label));
+        g.push(h('text', { key: 'reft', x: o.line ? ml + 4 : W - mr + 8, y: o.line ? Y(o.ref.v) - 6 : Y(o.ref.v) + 4, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12, pointerEvents: 'none', stroke: 'var(--fc-panel)', strokeWidth: 4, strokeLinejoin: 'round', paintOrder: 'stroke' }, txt) }, o.ref.label));
+      }
+      if (o.line) {
+        // Second series: a line on its own right-hand axis.
+        const Ln = o.line, Y2 = (v) => mt + ph - Math.min(v, Ln.max) / Ln.max * ph, X = (i) => ml + slot * i + slot / 2;
+        Ln.ticks.forEach((t) => g.push(h('text', { key: 'lt' + t, x: W - mr + 10, y: Y2(t) + 4, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12 }, txt) }, String(t))));
+        g.push(h('text', { key: 'lax', x: W - mr + 10, y: mt - 12, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12 }, txt) }, Ln.axis));
+        g.push(h('polyline', { key: 'ln', points: Ln.data.map((v, i) => X(i) + ',' + Y2(v)).join(' '), style: { fill: 'none', stroke: Ln.color, strokeWidth: 2, strokeLinejoin: 'round', pointerEvents: 'none' } }));
+        Ln.data.forEach((v, i) => g.push(h('circle', { key: 'lc' + i, cx: X(i), cy: Y2(v), r: o.hover === i ? 5 : 3.5, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2, pointerEvents: 'none' } })));
+        g.push(h('g', { key: 'lgd', style: { pointerEvents: 'none' } },
+          h('rect', { x: ml, y: 0, width: 12, height: 12, rx: 3, style: { fill: o.color } }),
+          h('text', { x: ml + 18, y: 10, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, o.legend),
+          h('line', { x1: ml + 130, x2: ml + 150, y1: 6, y2: 6, style: { stroke: Ln.color, strokeWidth: 2 } }),
+          h('circle', { cx: ml + 140, cy: 6, r: 3, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2 } }),
+          h('text', { x: ml + 156, y: 10, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, Ln.legend)));
       }
       if (o.hover >= 0 && o.data[o.hover]) {
         const d = o.data[o.hover], t = o.tip(d), tw = t.length * 6.8 + 20, cx = ml + slot * o.hover + slot / 2;
@@ -193,24 +207,25 @@ class ReviewLogic extends React.Component<any, any> {
       return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria, style: { display: 'block', overflow: 'visible' } }, g);
     };
     const kfmt = (v) => v >= 1000 ? (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'k' : String(v);
-    const nW = s.cxRange, isVal = s.cxMeasure === 'value', weeks = weeksAll.slice(-nW).map((w) => [w[0], isVal ? w[1] : w[2]]);
+    const nW = s.cxRange, isVal = true, weeks = weeksAll.slice(-nW).map((w) => [w[0], w[1]]), counts = weeksAll.slice(-nW).map((w) => w[2]);
     const prior = weeks.slice(0, -1).map((w) => w[1]).sort((x, y) => x - y), med = prior.length % 2 ? prior[(prior.length - 1) / 2] : (prior[prior.length / 2 - 1] + prior[prior.length / 2]) / 2;
     const thisW = weeks[weeks.length - 1][1], priorMax = Math.max(...prior), maxIdx = weeks.findIndex((w) => w[1] === priorMax);
     const topV = Math.max(...weeks.map((w) => w[1])), stepV = Math.pow(10, Math.floor(Math.log10(topV / 3 || 1))) * ([1, 2, 2.5, 5, 10].find((m) => m * Math.pow(10, Math.floor(Math.log10(topV / 3 || 1))) * 3 >= topV) || 10);
     const cxMax = isVal ? stepV * 3 : 6, cxTicks = isVal ? [0, stepV, stepV * 2, stepV * 3] : [0, 2, 4, 6];
     const unit = (v) => isVal ? 'GBP ' + v.toLocaleString('en-GB') : v + (v === 1 ? ' payment' : ' payments');
     const weeklyChart = barChart({ data: weeks.map((w, i) => { const [dd, mm] = w[0].split(' '); const prev = i ? weeks[i - 1][0].split(' ')[1] : ''; const last = i === weeks.length - 1;
-        return [last ? 'This\nweek' : nW > 12 ? (mm !== prev && i < weeks.length - 2 ? dd + '\n' + mm : '') : dd + (mm !== prev ? '\n' + mm : ''), w[1], w[0]]; }),
-      W: 600, H: 256, mb: 44, max: cxMax, ticks: cxTicks, fmt: isVal ? kfmt : (v) => String(v), showVal: nW > 12 ? (i) => i === weeks.length - 1 || i === maxIdx : null,
-      color: 'var(--color-primary)', emph: weeks.length - 1, hover: s.hoverWeek, setHover: (i) => this.setState({ hoverWeek: i }),
-      tip: (d) => (d[2] === 'This week' ? 'This week' : 'Week of ' + d[2]) + ': ' + unit(d[1]), ref: { v: med, label: 'Median ' + (isVal ? kfmt(Math.round(med)) : med) },
-      aria: 'Sender’s weekly ' + (isVal ? 'outgoing totals' : 'payment counts') + ' for the last ' + nW + ' weeks. Median of earlier weeks ' + unit(med) + '. This week ' + unit(thisW) + ' including this payment.' });
+        return [last ? 'This\nweek' : nW > 12 ? (mm !== prev && i < weeks.length - 2 ? dd + '\n' + mm : '') : dd + (mm !== prev ? '\n' + mm : ''), w[1], w[0], counts[i]]; }),
+      W: 600, H: 256, mb: 44, max: cxMax, ticks: cxTicks, fmt: isVal ? kfmt : (v) => String(v), showVal: (i) => i === weeks.length - 1, // other weeks' values are in the hover tooltip; labels would collide with the line
+      color: 'var(--color-primary)', emph: weeks.length - 1, legend: 'Total value (GBP)',
+      line: { data: counts, max: 6, ticks: [0, 2, 4, 6], color: 'var(--color-text-primary)', axis: 'Payments', legend: 'Number of payments' }, hover: s.hoverWeek, setHover: (i) => this.setState({ hoverWeek: i }),
+      tip: (d) => (d[2] === 'This week' ? 'This week' : 'Week of ' + d[2]) + ': ' + unit(d[1]) + ' · ' + d[3] + (d[3] === 1 ? ' payment' : ' payments'), ref: { v: med, label: 'Median ' + (isVal ? kfmt(Math.round(med)) : med) },
+      aria: 'Sender’s weekly outgoing totals as bars and number of payments as a line, last ' + nW + ' weeks. Median of earlier weeks ' + unit(med) + '. This week ' + unit(thisW) + ' in ' + counts[counts.length - 1] + ' payments, including this payment.' });
     const cxVals = {
-      cxTitle: isVal ? 'Sender’s outgoing payments, weekly total' : 'Sender’s outgoing payments, number per week',
+      cxTitle: 'Sender’s outgoing payments, weekly value and count',
       cxSub: 'This week includes this payment.',
       cxFilterOpen: s.cxFpOpen ? 'true' : 'false',
-      cxFilterLabel: (nW !== 12 || !isVal) ? 'Filter · ' + ((nW !== 12) + (!isVal)) : 'Filter',
-      cxShowing: 'Showing: last ' + nW + ' weeks, ' + (isVal ? 'total value' : 'number of payments'),
+      cxFilterLabel: nW !== 12 ? 'Filter · 1' : 'Filter',
+      cxShowing: 'Showing: last ' + nW + ' weeks',
       cxToggle: () => s.cxFpOpen ? this.setState({ cxFpOpen: false, cxMenu: null, cxDraft: null }) : this.setState({ cxFpOpen: true, cxMenu: null, cxDraft: null }),
       cxFp: (() => {
         if (!s.cxFpOpen) return null;
@@ -219,16 +234,14 @@ class ReviewLogic extends React.Component<any, any> {
         const menu = (id) => () => this.setState({ cxMenu: s.cxMenu === id ? null : id });
         const MW = { value: 'Total value (GBP)', count: 'Number of payments' };
         const close = () => this.setState({ cxFpOpen: false, cxMenu: null, cxDraft: null });
-        const dirty = dr.range !== 12 || dr.measure !== 'value';
+        const dirty = dr.range !== 12;
         const csvOut = () => {
-          const lines = [['Week starting', isVal ? 'Total value GBP' : 'Payments']].concat(weeks.map((w) => [w[0], w[1]]));
+          const lines = [['Week starting', 'Total value GBP', 'Payments']].concat(weeks.map((w, i) => [w[0], w[1], counts[i]]));
           try { const blob = new Blob([lines.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = 'sender-weekly-payments.csv'; el.click(); } catch (e) {}
         };
         return fpPanel({ title: 'Filter', theme: this.props.theme === 'Dark' ? 'dark' : 'light', onClose: close, fields: [
           { type: 'menu', id: 'cxp', label: 'Period', value: 'Last ' + dr.range + ' weeks', open: s.cxMenu === 'cxp', onToggle: menu('cxp'),
-            chips: [12, 26].map((n) => ({ label: 'Last ' + n + ' weeks', on: dr.range === n, pick: () => setDr({ range: n }, { cxMenu: null }) })) },
-          { type: 'menu', id: 'cxm', label: 'Measure', value: MW[dr.measure], open: s.cxMenu === 'cxm', onToggle: menu('cxm'),
-            chips: ['value', 'count'].map((m) => ({ label: MW[m], on: dr.measure === m, pick: () => setDr({ measure: m }, { cxMenu: null }) })) }
+            chips: [12, 26].map((n) => ({ label: 'Last ' + n + ' weeks', on: dr.range === n, pick: () => setDr({ range: n }, { cxMenu: null }) })) }
         ],
           left: dirty ? { label: 'Reset', onClick: () => setDr({ range: 12, measure: 'value' }, { cxMenu: null }) } : { label: 'Download report', onClick: csvOut },
           primary: { label: 'Show results', onClick: () => this.setState({ cxRange: dr.range, cxMeasure: dr.measure, cxFpOpen: false, cxMenu: null, cxDraft: null, hoverWeek: -1 }) } });
