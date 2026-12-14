@@ -222,7 +222,7 @@ class ReviewLogic extends React.Component<any, any> {
       aria: 'Sender’s weekly outgoing totals as bars and number of payments as a line, last ' + nW + ' weeks. Median of earlier weeks ' + unit(med) + '. This week ' + unit(thisW) + ' in ' + counts[counts.length - 1] + ' payments, including this payment.' });
     const cxVals = {
       cxTitle: 'Sender’s outgoing payments, weekly value and count',
-      cxSub: 'This week includes this payment.',
+      cxSub: 'Last ' + nW + ' weeks. This week includes this payment.',
       cxFilterOpen: s.cxFpOpen ? 'true' : 'false',
       cxFilterLabel: nW !== 12 ? 'Filter · 1' : 'Filter',
       cxShowing: 'Showing: last ' + nW + ' weeks',
@@ -883,21 +883,6 @@ export default class Review extends ReviewLogic {
                           {v.cxSub}
                         </div>
                         {" "}
-                        <div style={{"display":"flex","flexWrap":"wrap","alignItems":"center","gap":"var(--space-sm) var(--space-md)","marginBottom":"var(--space-md)"}}>
-                          {" "}
-                          <button type="button" className="fp-tbtn" aria-expanded={v.cxFilterOpen} aria-haspopup="dialog" onClick={v.cxToggle}>
-                            {" "}
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z" />
-                            </svg>
-                            {" "}{v.cxFilterLabel}{" "}
-                          </button>
-                          {" "}
-                          <span className="body-sm" style={{"color":"var(--color-text-secondary)"}}>
-                            {v.cxShowing}
-                          </span>
-                          {" "}{v.cxFp}{" "}
-                        </div>
                         {" "}
                         <div style={{"position":"relative"}}>
                           {v.weeklyChart}
