@@ -333,7 +333,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
         {" "}
         <div className="nk-side" style={{"position":"sticky","top":"0","height":"100vh","flex":"none","display":"flex"}}>
           {" "}
-          <NokGrid.Sidebar showBorder={v.nkYes}>
+          <NokGrid.Sidebar showBorder={v.nkYes} defaultCollapsed={typeof window !== 'undefined' && window.innerWidth < 900}>
             {" "}
             <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
             {" "}
@@ -409,7 +409,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
             </>
           ) : null}
           {" "}
-          <div role="status" aria-live="polite" style={{"display":"grid","gridTemplateColumns":"repeat(4, minmax(0, 1fr))","gap":"var(--space-lg)"}}>
+          <div role="status" aria-live="polite" className="kpis" style={{"display":"grid","gridTemplateColumns":"repeat(4, minmax(0, 1fr))","gap":"var(--space-lg)"}}>
             {" "}
             <NokGrid.Kpi size="md" value={v.stFlagged} label={v.stFlaggedLabel} />
             {" "}
@@ -427,7 +427,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
               {" "}
               <div className="pgrid" style={{"display":"grid","gridTemplateColumns":"minmax(0, 1fr) 320px","gap":"var(--space-lg)","alignItems":"stretch"}}>
                 {" "}
-                <figure style={{"margin":"0","position":"relative","minWidth":"0"}}>
+                <figure className="fc-chart-scroll" style={{"margin":"0","position":"relative","minWidth":"0"}}>
                   {" "}{v.bubble}{" "}
                   {v.hasTip ? (
                     <>
@@ -619,7 +619,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
               </p>
             </div>
             {" "}
-            <div style={{"overflowX":"auto"}}>
+            <div className="fc-hscroll" style={{"overflowX":"auto"}}>
               {" "}
               <NokGrid.Table density="comfortable" variant="dividers" header={v.hsHeader}>
                 {" "}

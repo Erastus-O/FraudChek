@@ -404,7 +404,7 @@ export default class Review extends ReviewLogic {
         {" "}
         <div className="nk-side" style={{"position":"sticky","top":"0","height":"100vh","flex":"none","display":"flex"}}>
           {" "}
-          <NokGrid.Sidebar showBorder={v.nkYes}>
+          <NokGrid.Sidebar showBorder={v.nkYes} defaultCollapsed={typeof window !== 'undefined' && window.innerWidth < 900}>
             {" "}
             <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
             {" "}
@@ -562,7 +562,7 @@ export default class Review extends ReviewLogic {
                       {"Payment"}
                     </h2>
                     {" "}
-                    <dl style={{"margin":"0","display":"grid","gridTemplateColumns":"repeat(3, minmax(0, 1fr))","gap":"var(--space-md) var(--space-lg)"}}>
+                    <dl className="fc-g3" style={{"margin":"0","display":"grid","gridTemplateColumns":"repeat(3, minmax(0, 1fr))","gap":"var(--space-md) var(--space-lg)"}}>
                       {" "}
                       <div>
                         <dt className="eyebrow" style={{"color":"var(--color-text-secondary)"}}>
@@ -661,7 +661,7 @@ export default class Review extends ReviewLogic {
                       {" "}
                     </div>
                     {" "}
-                    <div style={{"display":"grid","gridTemplateColumns":"repeat(2, minmax(0, 1fr))","gap":"var(--space-md)"}}>
+                    <div className="fc-g2" style={{"display":"grid","gridTemplateColumns":"repeat(2, minmax(0, 1fr))","gap":"var(--space-md)"}}>
                       {" "}
                       <div style={{"background":"var(--color-surface-secondary)","borderRadius":"var(--radius-md)","padding":"var(--space-md)"}}>
                         {" "}
@@ -914,7 +914,7 @@ export default class Review extends ReviewLogic {
 {v.cxFp}{" "}
                         </div>
                         {" "}
-                        <div style={{"gridColumn":"1 / -1","gridRow":"3","position":"relative","marginTop":"var(--space-md)"}}>
+                        <div className="fc-chart-scroll" style={{"gridColumn":"1 / -1","gridRow":"3","position":"relative","marginTop":"var(--space-md)"}}>
                           {v.weeklyChart}
                         </div>
                         {" "}

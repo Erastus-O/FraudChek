@@ -369,3 +369,38 @@ svg.fc-svg-chart text.fc-keep tspan { font-size: inherit !important; }
 
 /* Decision options on Payment review: option names in Medium (inline weight from NokGridCore). */
 fieldset .rc .text-text-primary { font-weight: var(--fc-w-title) !important; }
+
+/* ---------- Responsive ----------
+   Wide tables and charts scroll sideways inside their card instead of squashing;
+   grids drop columns as the screen narrows. */
+.fc-qscroll, .fc-hscroll { overflow-x: auto; position: relative; }
+.fc-qscroll > .q { min-width: 972px; }
+.fc-hscroll > * { min-width: 860px; }
+.q tbody tr:nth-last-child(-n+3) .menu { top: auto; bottom: var(--space-xs); }
+.fc-tabs-scroll { max-width: 100%; overflow-x: auto; position: relative; }
+/* Chart frame headers: title and actions wrap instead of overlapping */
+.nk-frame > .flex.w-full.justify-between, .flex.w-full.items-start.justify-between { flex-wrap: wrap; gap: var(--space-sm) var(--space-md); }
+.nk-frame > .flex.w-full.justify-between > :first-child { flex: 1 1 200px; }
+
+@media (max-width: 1100px) {
+  main .kpis, main .kpis.kpis-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 900px) {
+  .fc-main { padding: var(--space-md) var(--space-md) calc(var(--space-xl) + var(--space-lg)) calc(var(--space-md) + 28px); }
+}
+@media (max-width: 700px) {
+  .fc-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .fc-g2 { grid-template-columns: minmax(0, 1fr) !important; }
+  .fc-chart-scroll { overflow-x: auto; }
+  .fc-chart-scroll > svg { min-width: 560px; }
+  .fc-ph-sub, .fc-ph { min-width: 0; }
+  .rgrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .pat-cbs { flex: 1 1 100% !important; min-width: 0; }
+}
+@media (max-width: 480px) {
+  .fc-g3 { grid-template-columns: minmax(0, 1fr) !important; }
+  .block.max-w-full.truncate.text-text-primary { font-size: 1.125rem !important; }
+}
+
+/* Body text (Light) is set to 10px by src/lib/bodyText.ts. */
+#root main input:not([type="checkbox"]):not([type="radio"]), #root main textarea { font-size: 10px !important; }

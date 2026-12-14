@@ -204,7 +204,7 @@ export default class Chekr extends ChekrLogic {
         {" "}
         <div className="nk-side" style={{"position":"sticky","top":"0","height":"100vh","flex":"none","display":"flex"}}>
           {" "}
-          <NokGrid.Sidebar showBorder={v.nkYes}>
+          <NokGrid.Sidebar showBorder={v.nkYes} defaultCollapsed={typeof window !== 'undefined' && window.innerWidth < 900}>
             {" "}
             <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
             {" "}
@@ -255,7 +255,7 @@ export default class Chekr extends ChekrLogic {
             <section className="chk-chart" aria-label="AI confidence over time">
               {" "}
               <NokGrid.ChartFrame className="nk-frame" title="AI confidence over time" subtitle={v.confSub} showActions={v.nkYes} actions={v.confActions} showFootnote={v.nkYes} footnote={v.confFoot}>
-                {" "}{v.confChart}{" "}
+                {" "}<div className="fc-chart-scroll">{v.confChart}</div>{" "}
               </NokGrid.ChartFrame>
               {" "}
             </section>

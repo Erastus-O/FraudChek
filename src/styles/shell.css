@@ -9,3 +9,5 @@
 .states ul{margin:0;padding-left:20px;line-height:1.9}
 .states li span{color:var(--nok-color-text-secondary)}
 .states a{color:var(--nok-color-text-brand)}
+
+@media (max-width:900px){.shell-tools{left:auto;right:8px;bottom:8px;padding:2px;border-radius:999px;background:var(--nok-color-background-surface,#fff);border:1px solid var(--nok-color-border-default,#d9d9d9);box-shadow:0 4px 16px rgba(0,0,0,.08)}}

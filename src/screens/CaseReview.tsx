@@ -325,7 +325,7 @@ export default class CaseReview extends CaseReviewLogic {
         {" "}
         <div className="nk-side" style={{"position":"sticky","top":"0","height":"100vh","flex":"none","display":"flex"}}>
           {" "}
-          <NokGrid.Sidebar showBorder={v.nkYes}>
+          <NokGrid.Sidebar showBorder={v.nkYes} defaultCollapsed={typeof window !== 'undefined' && window.innerWidth < 900}>
             {" "}
             <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
             {" "}
@@ -530,7 +530,7 @@ export default class CaseReview extends CaseReviewLogic {
               {v.showTable ? (
                 <>
                   {" "}
-                  <div style={{"overflow":"visible"}}>
+                  <div className="fc-qscroll">
                     {" "}
                     <table className="q" aria-labelledby="cases-h" aria-busy={v.busy}>
                       <thead>

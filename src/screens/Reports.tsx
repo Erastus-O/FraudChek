@@ -159,7 +159,7 @@ export default class Reports extends ReportsLogic {
         {" "}
         <div className="nk-side" style={{"position":"sticky","top":"0","height":"100vh","flex":"none","display":"flex"}}>
           {" "}
-          <NokGrid.Sidebar showBorder={v.nkYes}>
+          <NokGrid.Sidebar showBorder={v.nkYes} defaultCollapsed={typeof window !== 'undefined' && window.innerWidth < 900}>
             {" "}
             <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
             {" "}
@@ -194,7 +194,7 @@ export default class Reports extends ReportsLogic {
                 {"Reports"}
               </h1>
             </div>
-            {" "}{v.periodTabs}{" "}
+            {" "}<div className="fc-tabs-scroll">{v.periodTabs}</div>{" "}
           </div>
           {" "}
           <div className="kpis" role="group" aria-label={v.kpiLabel}>
@@ -218,7 +218,7 @@ export default class Reports extends ReportsLogic {
                   {"Report library"}
                 </h2>
               </div>
-              {" "}{v.catTabs}{" "}
+              {" "}<div className="fc-tabs-scroll">{v.catTabs}</div>{" "}
             </div>
             {" "}
             {v.hasToast ? (
@@ -294,7 +294,7 @@ export default class Reports extends ReportsLogic {
                 {"Scheduled reports"}
               </h2>
             </div>
-            {" "}{v.schedTable}{" "}
+            {" "}<div className="fc-hscroll">{v.schedTable}</div>{" "}
           </section>
           {" "}{v.preview}{" "}
         </main>
