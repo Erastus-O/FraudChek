@@ -81,12 +81,12 @@ class ReportsLogic extends React.Component<any, any> {
     const csv = (r) => {
       const lines = [r.cols].concat(r.data);
       try { const blob = new Blob([lines.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = r.id + '-' + st.period + '.csv'; a.click(); } catch (e) {}
-      this.say(r.name + ' (' + P.words + ') downloaded. This prototype includes sample rows only.');
+      this.say(r.name + ' (' + P.words + ') downloaded.');
     };
     const CATS = ['All', 'Operations', 'Chekr', 'Compliance'];
     const shown = REPORTS.filter((r) => st.cat === 'All' || r.cat === st.cat);
     const reports = shown.map((r) => ({
-      hid: 'rp-' + r.id, name: r.name, cat: r.cat, desc: r.desc, who: r.who, rows: num(r.rows) + ' (' + P.words + ')',
+      hid: 'rp-' + r.id, name: r.name, cat: r.cat, desc: r.desc, who: r.who, rows: num(r.rows),
       viewBtn: N.Button ? h(N.Button, { variant: 'primary', size: 'sm', onClick: () => set({ open: r.id }), 'aria-label': 'View ' + r.name }, 'View report') : null,
       dlBtn: N.Button ? h(N.Button, { variant: 'tertiary', size: 'sm', icon: 'Download', iconPosition: 'left', onClick: () => csv(r), 'aria-label': 'Download ' + r.name + ' as CSV' }, 'Download CSV') : null
     }));
@@ -139,10 +139,10 @@ class ReportsLogic extends React.Component<any, any> {
       themeId: this.props.theme === 'Dark' ? 'dark' : 'light', nkYes: true, nkNo: false,
       periodTabs, catTabs, reports, schedTable, preview, hasToast: !!st.toast, toast: st.toast,
       kpiLabel: 'Summary, ' + P.words,
-      kHeld: num(P.held), kHeldLabel: 'Payments held, ' + P.words,
-      kProtected: gbp(P.prot), kProtectedLabel: 'Money protected, ' + P.words,
-      kFraud: num(P.fraud), kFraudLabel: 'Confirmed as fraud, ' + P.words,
-      kOverride: P.ov + '%', kOverrideLabel: 'Overridden and released, ' + P.words
+      kHeld: num(P.held), kHeldLabel: 'Payments held',
+      kProtected: gbp(P.prot), kProtectedLabel: 'Money protected',
+      kFraud: num(P.fraud), kFraudLabel: 'Confirmed as fraud',
+      kOverride: P.ov + '%', kOverrideLabel: 'Overridden and released'
     };
   }
 }
@@ -192,9 +192,6 @@ export default class Reports extends ReportsLogic {
               <h1 className="fc-ph-title">
                 {"Reports"}
               </h1>
-              <p className="fc-ph-sub">
-                {"Ready-made reports on held payments, decisions and Chekr. Pick a period, then view or download a report."}
-              </p>
             </div>
             {" "}{v.periodTabs}{" "}
           </div>
@@ -219,9 +216,6 @@ export default class Reports extends ReportsLogic {
                 <h2 id="lib-h" className="fc-ph-title">
                   {"Report library"}
                 </h2>
-                <p className="fc-ph-sub">
-                  {"Every report uses the period above. Downloads are CSV files."}
-                </p>
               </div>
               {" "}{v.catTabs}{" "}
             </div>
@@ -298,9 +292,6 @@ export default class Reports extends ReportsLogic {
               <h2 id="sch-h" className="fc-ph-title">
                 {"Scheduled reports"}
               </h2>
-              <p className="fc-ph-sub">
-                {"Sent automatically to the team inbox. Pause one to stop it without losing its settings."}
-              </p>
             </div>
             {" "}{v.schedTable}{" "}
           </section>

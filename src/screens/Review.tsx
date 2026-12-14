@@ -207,7 +207,7 @@ class ReviewLogic extends React.Component<any, any> {
       aria: 'Sender’s weekly ' + (isVal ? 'outgoing totals' : 'payment counts') + ' for the last ' + nW + ' weeks. Median of earlier weeks ' + unit(med) + '. This week ' + unit(thisW) + ' including this payment.' });
     const cxVals = {
       cxTitle: isVal ? 'Sender’s outgoing payments, weekly total' : 'Sender’s outgoing payments, number per week',
-      cxSub: 'Last ' + nW + ' weeks' + (isVal ? ', GBP' : '') + '. This week includes this payment. Dashed line: median of the earlier weeks. Hover a bar for details.',
+      cxSub: 'This week includes this payment.',
       cxFilterOpen: s.cxFpOpen ? 'true' : 'false',
       cxFilterLabel: (nW !== 12 || !isVal) ? 'Filter · ' + ((nW !== 12) + (!isVal)) : 'Filter',
       cxShowing: 'Showing: last ' + nW + ' weeks, ' + (isVal ? 'total value' : 'number of payments'),
@@ -247,7 +247,7 @@ class ReviewLogic extends React.Component<any, any> {
     const wait = (label, detail) => ({ label, detail, state: 'Waiting', tone: 'warning' });
     const decided = done('Decision recorded', '14:24:03 GMT by you · DEC-30915');
     if (step === 'accepted') {
-      outcomeTitle = 'Decision recorded. Payment remains held.'; outcomeBody = 'You accepted the AI recommendation. The payment has been referred for investigation.';
+      outcomeTitle = 'Decision recorded. Payment remains held.'; outcomeBody = '';
       outcomeSteps = [decided, done('Payment status: Held', 'No funds moved'), s.referral === 'created' ? done('Investigation referral created', 'INV-55120 · 14:24:05 GMT') : wait('Investigation referral pending', 'Waiting for the investigations service')];
     }
     const cmd = done('Release command queued', 'CMD-7Q2K9 · 14:24:03 GMT');
@@ -255,7 +255,7 @@ class ReviewLogic extends React.Component<any, any> {
     if (step === 'released') { outcomeTitle = 'Payment released at 14:24:09 GMT.'; outcomeBody = 'The payment service confirmed the release of ' + AMT + ' to account ending ' + C.acct + '.'; outcomeTone = 'success'; outcomeSteps = [decided, cmd, done('Payment released', 'Confirmed by payment service · FPS-0093KX')]; }
     if (step === 'failed') { outcomeTitle = 'Release failed. Payment remains held.'; outcomeBody = 'Your override is recorded, but the payment service rejected the release. Reference REL-7Q2K9.'; outcomeTone = 'error'; outcomeSteps = [decided, cmd, { label: 'Release failed', detail: 'Beneficiary bank unavailable · 14:24:11 GMT', state: 'Failed', tone: 'error' }]; }
     if (step === 'unknown') { outcomeTitle = 'Release status is being confirmed.'; outcomeBody = 'Do not submit another decision. We’re checking with the payment service using the original request.'; outcomeTone = 'warning'; outcomeSteps = [decided, cmd, wait('Status unknown', 'Reconciliation RCN-4410 · started 14:24:33 GMT')]; }
-    if (step === 'referred') { outcomeTitle = 'Referred to supervisor. Payment remains held.'; outcomeBody = 'The case is escalated and your assignment has been released.'; outcomeSteps = [done('Escalation recorded', '14:24:03 GMT by you'), done('Payment status: Held', 'No funds moved')]; }
+    if (step === 'referred') { outcomeTitle = 'Referred to supervisor. Payment remains held.'; outcomeBody = 'Your assignment has been released.'; outcomeSteps = [done('Escalation recorded', '14:24:03 GMT by you'), done('Payment status: Held', 'No funds moved')]; }
 
     let statusText = 'Held pending review', statusTone = 'warning';
     if (step === 'pending' || step === 'unknown') statusText = 'Release pending';
@@ -279,7 +279,7 @@ class ReviewLogic extends React.Component<any, any> {
       isLoading, notLoading: !isLoading, isReadOnly, isResolved,
       showStaleBanner: staleBlocking && interactive, showRefreshed: s.refreshed && !staleBlocking && showForm, staleBlocking,
       statusText, statusTone,
-      ownerText: isReadOnly ? 'Tomasz Nowak' : (isResolved ? 'Priya Shah (resolved)' : (isLoading ? 'Loading…' : 'You, claim active')),
+      ownerText: isReadOnly ? 'Tomasz Nowak' : (isResolved ? 'Priya Shah (resolved)' : (isLoading ? 'Loading…' : 'You')),
       caseVersion: s.refreshed ? '8' : '7',
       assessedAt: s.refreshed ? '14:21:12' : '14:02:07',
       destText: s.revealed ? 'Sort code ' + D.sortCode + ' · ' + D.fullAcct : 'Account ending ' + C.acct,
@@ -318,7 +318,7 @@ class ReviewLogic extends React.Component<any, any> {
       reasonText: reasonNames[s.reason] || 'Not available',
       note: s.note,
       onNote: (e) => this.setState({ note: e.target.value }),
-      noteHelp: isOverride ? 'Saved with your decision. Explain what you checked, 10 to 2,000 characters.' : 'Saved with your decision. Add anything investigators should know.',
+      noteHelp: isOverride ? 'Explain what you checked. 10 to 2,000 characters.' : 'Optional. Anything investigators should know.',
       noteError: noteError || undefined,
       noteCount: String(len),
       showReviewBtn: step === 'choose',
@@ -348,10 +348,10 @@ class ReviewLogic extends React.Component<any, any> {
       canRetry: step === 'failed',
       retryRelease: () => { this.setState({ step: 'pending' }); this.later(() => this.setState({ step: 'released' }), 3000); },
       showReadOnlyPanel: isReadOnly || isResolved,
-      readOnlyText: isReadOnly ? 'Tomasz Nowak is reviewing this case, so decision controls are hidden. You can still add a case note.' : 'This case is closed. The decision below is the operative record.'
+      readOnlyText: isReadOnly ? 'Tomasz Nowak is reviewing this case. You can still add a case note.' : 'This case is closed. The decision below is the operative record.'
     };
     return Object.assign(__r, { nkYes: true, nkNo: false, stReview: __r.reviewDisabled ? 'disabled' : 'default', stConfirm: __r.staleBlocking ? 'disabled' : 'default', stCancel: __r.submitting ? 'disabled' : 'default', stRefer: __r.formLocked ? 'disabled' : 'default',
-      caseNoteHelp: __r.caseNoteError || 'Saved to the case on its own. It doesn’t make a decision or change the payment. Don’t include passwords or full card numbers.', caseNoteState: __r.caseNoteError ? 'error' : 'default',
+      caseNoteHelp: __r.caseNoteError || 'Don’t include passwords or full card numbers.', caseNoteState: __r.caseNoteError ? 'error' : 'default',
       noteLabel: __r.isOverride ? 'Decision note (required)' : 'Decision note', noteCountLabel: __r.noteCount + ' / 2,000', noteHelpText: __r.noteError || __r.noteHelp, noteState: __r.formLocked ? 'disabled' : (__r.noteError ? 'error' : 'default'),
       accClass: 'rc' + (__r.isAccept ? ' on' : '') + (__r.formLocked ? ' off' : ''), ovrClass: 'rc' + (__r.isOverride ? ' on' : '') + (__r.overrideInputDisabled ? ' off' : ''),
       accState: __r.formLocked ? 'disabled' : 'default', ovrState: __r.overrideInputDisabled ? 'disabled' : 'default',
@@ -428,7 +428,7 @@ export default class Review extends ReviewLogic {
               <NokGrid.Badge variant={v.statusTone} appearance="tinted" label={v.statusText} />
               {" "}
               <span className="body-sm" style={{"color":"var(--color-text-secondary)"}}>
-                {"Reviewer: "}{v.ownerText}{" · Review due today 16:00 GMT (London)"}
+                {"Reviewer: "}{v.ownerText}{" · Due 16:00 GMT"}
               </span>
               {" "}
             </div>
@@ -640,7 +640,7 @@ export default class Review extends ReviewLogic {
                         </div>
                         {" "}
                         <div className="body-sm" style={{"color":"var(--color-text-secondary)","marginTop":"var(--space-sm)"}}>
-                          {"Risk score " + v.d.riskScore + " on the model’s 0–1,000 scale (separate from confidence)."}
+                          {"Risk score " + v.d.riskScore + " out of 1,000"}
                         </div>
                         {" "}
                       </div>
@@ -715,7 +715,7 @@ export default class Review extends ReviewLogic {
                     </h2>
                     {" "}
                     <p className="body-sm" style={{"margin":"var(--space-xs) 0 var(--space-md)","color":"var(--color-text-secondary)"}}>
-                      {"Ranked by the risk service. Rank shows importance to the model, not a percentage contribution."}
+                      {"Rank shows importance to the model, not a percentage contribution."}
                     </p>
                     {" "}
                     <ol style={{"listStyle":"none","margin":"0","padding":"0","borderTop":"var(--fc-hairline) solid var(--color-border-subtle)"}}>
@@ -845,9 +845,6 @@ export default class Review extends ReviewLogic {
                       {" "}
                     </div>
                     {" "}
-                    <p className="body-sm" style={{"margin":"var(--space-xs) 0 var(--space-lg)","color":"var(--color-text-secondary)"}}>
-                      {"How this payment compares with the sender’s history, and where the beneficiary appears in other cases."}
-                    </p>
                     {" "}
                     <div className="kpis kpis-row" role="group" aria-label="Case metrics" style={{"marginBottom":"var(--space-lg)"}}>
                       {" "}
@@ -1016,9 +1013,6 @@ export default class Review extends ReviewLogic {
                     {v.showForm ? (
                       <>
                         {" "}
-                        <p className="body-sm" style={{"margin":"0 0 var(--space-md)","color":"var(--color-text-secondary)"}}>
-                          {"The AI recommends keeping this payment held. Do you agree?"}
-                        </p>
                         {" "}
                         <fieldset style={{"border":"0","margin":"0 0 var(--space-md)","padding":"0","display":"flex","flexDirection":"column","gap":"var(--space-sm)"}}>
                           {" "}
@@ -1031,7 +1025,7 @@ export default class Review extends ReviewLogic {
                           </div>
                           {" "}
                           <div className={v.ovrClass}>
-                            <NokGrid.Radio name="decision" value="override" label="Override and release" helperText={"Request release of " + v.amt + ". Needs a reason and a note."} checked={v.isOverride} state={v.ovrState} onChange={v.pickOverride} ariaDescribedby="ovr-block" />
+                            <NokGrid.Radio name="decision" value="override" label="Override and release" helperText={"Releases " + v.amt + "."} checked={v.isOverride} state={v.ovrState} onChange={v.pickOverride} ariaDescribedby="ovr-block" />
                           </div>
                           {" "}
                         </fieldset>
@@ -1177,7 +1171,7 @@ export default class Review extends ReviewLogic {
                           </NokGrid.Button>
                           {" "}
                           <span className="body-sm" style={{"color":"var(--color-text-secondary)"}}>
-                            {"Decisions can’t be undone on this screen. Your decision, note and the evidence version you reviewed are saved to the audit history."}
+                            {"Decisions can’t be undone."}
                           </span>
                           {" "}
                         </div>

@@ -308,7 +308,7 @@ class CaseReviewLogic extends React.Component<any, any> {
       bubble, legend, hasTip: !!hov,
       tipStyle: hov ? 'left: ' + Math.min(75, Math.max(25, X(hov.risk) / W * 100)) + '%; top: ' + ((Y(hov.total) - R(hov.n)) / H * 100) + '%' : '',
       tipTitle: hov ? hov.label + ' · ' + hov.n + (hov.n === 1 ? ' case' : ' cases') : '', tipBody: hov ? gbp(hov.total) + ' at stake · average risk ' + hov.risk + '% · ' + hov.high + ' high risk' : '',
-      bubbleNote: matched + ' of ' + all.length + ' open cases match a pattern. A case can match more than one. Click a bubble to show its cases in the table.'
+      bubbleNote: matched + ' of ' + all.length + ' open cases match a pattern.'
     };
     return Object.assign(__r, { nkYes: true, nkNo: false });
   }
@@ -360,7 +360,7 @@ export default class CaseReview extends CaseReviewLogic {
             </h1>
             {" "}
             <p className="fc-ph-sub">
-              {"Held payments waiting for an analyst decision. Saturday 12 Dec, 14:16 GMT."}
+              {"Saturday 12 Dec, 14:16 GMT"}
             </p>
             {" "}
           </div>
@@ -393,9 +393,6 @@ export default class CaseReview extends CaseReviewLogic {
                 {"Cases"}
               </h2>
               {" "}
-              <p className="fc-ph-sub">
-                {"Suspicious payments held for review, due soonest first."}
-              </p>
               {" "}
             </div>
             {" "}
@@ -799,9 +796,6 @@ export default class CaseReview extends CaseReviewLogic {
               </>
             ) : null}
             {" "}
-            <p className="body-sm" style={{"margin":"0","padding":"0 var(--space-sm)","color":"var(--color-text-secondary)"}}>
-              {"Risk level is the AI’s risk score for the payment. It’s not the same as confidence. Opening a case doesn’t move any money."}
-            </p>
             {" "}
           </section>
           {" "}

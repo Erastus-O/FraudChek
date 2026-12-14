@@ -296,7 +296,7 @@ class FraudPatternsLogic extends React.Component<any, any> {
       stAgree: decided ? Math.round(accepted / decided * 100) + '%' : 'None yet',
       stAgreeLabel: 'Accepted AI recommendation (' + accepted + ' of ' + decided + ' decided)',
       stTime: P.time, stTimeLabel: 'Median time to decision, ' + P.words.replace('in the ', ''),
-      overSub: P.sub + (scope ? ' Filtered to ' + scope + '.' : '') + ' Hover a bar for its value.',
+      overSub: P.sub + (scope ? ' Filtered to ' + scope + '.' : ''),
       seriesName: selR ? selR.label : 'All flagged payments',
       seriesDot: 'width: 10px; height: 10px; border-radius: 3px; background: ' + color,
       overFoot: total + ' flagged ' + P.words + '. Busiest: ' + data[peak][0] + ' with ' + data[peak][1] + '.',
@@ -308,7 +308,7 @@ class FraudPatternsLogic extends React.Component<any, any> {
       bubble, legend, patterns, patternCount: String(vis.length), bubbleEmpty: !vis.length, bubbleShown: !!vis.length, hasTip: !!hov,
       tipStyle: hov ? 'left: ' + Math.min(75, Math.max(25, X(hov.risk) / W * 100)) + '%; top: ' + ((Y(hov.total) - R(hov.n)) / H * 100) + '%' : '',
       tipTitle: hov ? hov.label + ' · ' + hov.n + (hov.n === 1 ? ' case' : ' cases') : '', tipBody: hov ? gbp(hov.total) + ' at stake · average risk ' + hov.risk + '% · ' + hov.high + ' high risk' : '',
-      bubbleNote: matched + ' of ' + open.length + ' open cases' + (scope ? ' (' + scope + ')' : '') + ' match a pattern. A case can match more than one. Use the checkboxes above the chart to show or hide a pattern.'
+      bubbleNote: matched + ' of ' + open.length + ' open cases' + (scope ? ' (' + scope + ')' : '') + ' match a pattern.'
     };
     return Object.assign(__r, { nkYes: true, nkNo: false, fpEl, filterOpen: st.fpOpen ? 'true' : 'false', filterLabel: chips.length ? 'Filter · ' + chips.length : 'Filter', toggleFilters: (e) => { if (st.fpOpen) return closeFp(); const r = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : null; set({ fpOpen: true, fpMenu: null, draft: null, fpPos: r ? { left: r.left, top: r.bottom + 8 } : null }); },
       resetState: chips.length ? 'default' : 'disabled',
@@ -367,9 +367,6 @@ export default class FraudPatterns extends FraudPatternsLogic {
               <h1 className="fc-ph-title">
                 {"Fraud patterns"}
               </h1>
-              <p className="fc-ph-sub">
-                {"Context for spotting a problem before you decide. Filters apply to every number and chart on this page."}
-              </p>
             </div>
             {" "}
             <div className="fp-anchor" role="group" aria-label="Filters">
@@ -426,7 +423,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
           {" "}
           <section aria-label="Patterns">
             {" "}
-            <NokGrid.ChartFrame className="nk-frame" title={v.patTitle} subtitle="Open cases right now that match a key pattern. Bubble size is the number of cases. Period does not apply here." showActions={v.nkYes} actions={v.patActions} showFootnote={v.nkYes} footnote={v.bubbleNote} state={v.patState} emptyText="No open cases match a pattern with these filters.">
+            <NokGrid.ChartFrame className="nk-frame" title={v.patTitle} subtitle="Open cases only. Bubble size is the number of cases." showActions={v.nkYes} actions={v.patActions} showFootnote={v.nkYes} footnote={v.bubbleNote} state={v.patState} emptyText="No open cases match a pattern with these filters.">
               {" "}
               <div className="pgrid" style={{"display":"grid","gridTemplateColumns":"minmax(0, 1fr) 320px","gap":"var(--space-lg)","alignItems":"stretch"}}>
                 {" "}
@@ -545,7 +542,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
             {" "}
             <section aria-label="Top reasons" style={{"minWidth":"0"}}>
               {" "}
-              <NokGrid.ChartFrame className="nk-frame" title="Top reasons and how often analysts disagree" subtitle="Share of flags by the AI’s top reason. Click a row to filter the page by that reason." showFootnote={v.nkYes} footnote="Overridden: share of decided cases where the analyst released the payment. 40% or more is in bold and may mean the signal is too sensitive." state={v.donutState} emptyText="No flags match these filters." style={{"height":"100%"}}>
+              <NokGrid.ChartFrame className="nk-frame" title="Top reasons and how often analysts disagree" subtitle="Share of flags by the AI’s top reason." showFootnote={v.nkYes} footnote="Bold: overridden 40% or more, so the signal may be too sensitive." state={v.donutState} emptyText="No flags match these filters." style={{"height":"100%"}}>
                 {" "}
                 <div style={{"display":"flex","justifyContent":"center","paddingBottom":"var(--space-md)"}}>
                   {v.reasonDonut}

@@ -55,9 +55,9 @@ class ChekrLogic extends React.Component<any, any> {
       return { labels, values };
     };
     const R = {
-      day: Object.assign({ tab: '24 hours', unit: 'Per hour, last 24 hours (to 14:00 GMT today).', words: 'last 24 hours', dots: true }, hourly(24)),
-      three: Object.assign({ tab: '3 days', unit: 'Per hour, last 3 days.', words: 'last 3 days', dots: false }, hourly(72)),
-      week: Object.assign({ tab: '7 days', unit: 'Per hour, last 7 days.', words: 'last 7 days', dots: false }, hourly(168))
+      day: Object.assign({ tab: '24 hours', unit: 'Per hour, to 14:00 GMT today.', words: 'last 24 hours', dots: true }, hourly(24)),
+      three: Object.assign({ tab: '3 days', unit: 'Per hour.', words: 'last 3 days', dots: false }, hourly(72)),
+      week: Object.assign({ tab: '7 days', unit: 'Per hour.', words: 'last 7 days', dots: false }, hourly(168))
     };
     const keys = ['day', 'three', 'week'], D = R[st.range];
     const avg = Math.round(D.values.reduce((a, v) => a + v, 0) / D.values.length);
@@ -183,8 +183,8 @@ class ChekrLogic extends React.Component<any, any> {
     return {
       themeId: this.props.theme === 'Dark' ? 'dark' : 'light', nkYes: true, nkNo: false,
       kAvg: avg + '%', kAvgLabel: 'Average AI confidence, ' + D.words, kInUse: inUse + ' of ' + st.pats.length,
-      confSub: D.unit + ' Confidence is how sure Chekr is that a flag is right. It isn’t the risk score.',
-      confFoot: 'The axis starts at 50%. Dashed line: 70%, below it analysts should check the evidence closely. Highest hour ' + D.values[hi] + '% (' + D.labels[hi] + '), lowest ' + D.values[lo] + '% (' + D.labels[lo] + ').',
+      confSub: D.unit,
+      confFoot: 'Axis starts at 50%. Below the 70% line, check the evidence closely.',
       ptSummary: inUse + ' in use by Chekr' + (st.pats.length - inUse ? ', ' + (st.pats.length - inUse) + ' draft' + (st.pats.length - inUse === 1 ? '' : 's') : ''),
       ptAllLabel: allOpen ? 'Collapse all' : 'Expand all',
       ptAllToggle: () => set({ openPt: allOpen ? {} : Object.fromEntries(st.pats.map((p) => [p.id, true])) }),
@@ -236,9 +236,6 @@ export default class Chekr extends ChekrLogic {
             <h1 className="fc-ph-title">
               {"Chekr"}
             </h1>
-            <p className="fc-ph-sub">
-              {"The AI agent that checks every payment and flags the risky ones. See how sure it has been, and teach it the fraud patterns to look for."}
-            </p>
           </div>
           {" "}
           <div className="kpis" role="group" aria-label="Chekr at a glance">
