@@ -191,18 +191,18 @@ class ReviewLogic extends React.Component<any, any> {
         g.push(h('polyline', { key: 'ln', points: Ln.data.map((v, i) => X(i) + ',' + Y2(v)).join(' '), style: { fill: 'none', stroke: Ln.color, strokeWidth: 2, strokeLinejoin: 'round', pointerEvents: 'none' } }));
         Ln.data.forEach((v, i) => g.push(h('circle', { key: 'lc' + i, cx: X(i), cy: Y2(v), r: o.hover === i ? 5 : 3.5, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2, pointerEvents: 'none' } })));
         g.push(h('g', { key: 'lgd', style: { pointerEvents: 'none' } },
-          h('rect', { x: ml, y: 0, width: 12, height: 12, rx: 3, style: { fill: o.color } }),
-          h('text', { x: ml + 18, y: 10, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, o.legend),
-          h('line', { x1: ml + 130, x2: ml + 150, y1: 6, y2: 6, style: { stroke: Ln.color, strokeWidth: 2 } }),
-          h('circle', { cx: ml + 140, cy: 6, r: 3, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2 } }),
-          h('text', { x: ml + 156, y: 10, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, Ln.legend)));
+          h('rect', { x: ml, y: H - 11, width: 10, height: 10, rx: 2, style: { fill: o.color } }),
+          h('text', { x: ml + 16, y: H - 2, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, o.legend),
+          h('line', { x1: ml + 118, x2: ml + 138, y1: H - 6, y2: H - 6, style: { stroke: Ln.color, strokeWidth: 2 } }),
+          h('circle', { cx: ml + 128, cy: H - 6, r: 3, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2 } }),
+          h('text', { x: ml + 144, y: H - 2, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, Ln.legend)));
       }
       if (o.hover >= 0 && o.data[o.hover]) {
-        const d = o.data[o.hover], t = o.tip(d), tw = t.length * 6.8 + 20, cx = ml + slot * o.hover + slot / 2;
+        const d = o.data[o.hover], t = o.tip(d), tw = t.length * 5.6 + 16, cx = ml + slot * o.hover + slot / 2;
         const tx = Math.max(4, Math.min(W - tw - 4, cx - tw / 2)), ty = Math.max(0, Y(d[1]) - 52);
         g.push(h('g', { key: 'tip', style: { pointerEvents: 'none' } },
-          h('rect', { x: tx, y: ty, width: tw, height: 26, rx: 8, style: { fill: 'var(--color-text-primary)' } }),
-          h('text', { x: tx + tw / 2, y: ty + 17, textAnchor: 'middle', style: Object.assign({ fill: 'var(--color-background)', fontSize: 12, fontWeight: 500 }, txt) }, t)));
+          h('rect', { x: tx, y: ty, width: tw, height: 22, rx: 6, style: { fill: 'var(--color-text-primary)' } }),
+          h('text', { x: tx + tw / 2, y: ty + 15, textAnchor: 'middle', style: Object.assign({ fill: 'var(--color-background)', fontSize: 12, fontWeight: 500 }, txt) }, t)));
       }
       return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': o.aria, style: { display: 'block', overflow: 'visible' } }, g);
     };
@@ -231,7 +231,7 @@ class ReviewLogic extends React.Component<any, any> {
     const unit = (v) => isVal ? 'GBP ' + v.toLocaleString('en-GB') : v + (v === 1 ? ' payment' : ' payments');
     const weeklyChart = barChart({ data: weeks.map((w, i) => { const [dd, mm] = w[0].split(' '); const prev = i ? weeks[i - 1][0].split(' ')[1] : ''; const last = w[0] === 'This week';
         return [last ? 'This\nweek' : nW > 12 ? (mm !== prev && i < weeks.length - 2 ? dd + '\n' + mm : '') : dd + (mm !== prev ? '\n' + mm : ''), w[1], w[0], counts[i]]; }),
-      W: 600, H: 256, mb: 44, max: cxMax, ticks: cxTicks, fmt: isVal ? kfmt : (v) => String(v), showVal: (i) => i === thisIdx, // other weeks' values are in the hover tooltip; labels would collide with the line
+      W: 600, H: 276, mb: 64, max: cxMax, ticks: cxTicks, fmt: isVal ? kfmt : (v) => String(v), showVal: (i) => i === thisIdx, // other weeks' values are in the hover tooltip; labels would collide with the line
       color: 'var(--color-primary)', emph: thisIdx, legend: 'Total value (GBP)',
       line: { data: counts, max: 6, ticks: [0, 2, 4, 6], color: 'var(--color-text-primary)', axis: 'Payments', legend: 'Number of payments' }, hover: s.hoverWeek, setHover: (i) => this.setState({ hoverWeek: i }),
       tip: (d) => (d[2] === 'This week' ? 'This week' : 'Week of ' + d[2]) + ': ' + unit(d[1]) + ' · ' + d[3] + (d[3] === 1 ? ' payment' : ' payments'), ref: { v: med, label: 'Median ' + (isVal ? kfmt(Math.round(med)) : med) },

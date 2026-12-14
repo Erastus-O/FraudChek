@@ -356,3 +356,10 @@ html { font-size: 15px; }
 .rounded-lg.border:has(> div > .block.max-w-full.truncate) > div:first-child { min-width: 0; max-width: 100%; }
 .rounded-lg.border:has(> div > .block.max-w-full.truncate) > div:first-child span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 0.8125rem; }
 
+
+/* ---------- Chart text: 10px ----------
+   Hand-drawn SVG charts: --fc-u (set by lib/chartText.ts) cancels the viewBox scaling.
+   Design-system charts: their label sizes come from these tokens, scoped to the chart. */
+svg.fc-svg-chart text:not(.fc-keep), svg.fc-svg-chart tspan { font-size: calc(10px * var(--fc-u, 1)) !important; }
+svg.fc-svg-chart text.fc-keep tspan { font-size: inherit !important; }
+.ochart, .fc-metric-donut { --nok-typography-font-size-11: 10px; --nok-typography-font-size-12: 10px; }
