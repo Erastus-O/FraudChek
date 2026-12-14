@@ -222,7 +222,7 @@ class FraudPatternsLogic extends React.Component<any, any> {
       g.push(h('g', { key: gr.id, className: 'bub', tabIndex: 0, role: 'img', 'aria-label': lab,
         onMouseEnter: () => set({ phover: gr.label }), onMouseLeave: () => set({ phover: null }), onFocus: () => set({ phover: gr.label }), onBlur: () => set({ phover: null }) },
         h('circle', { cx, cy, r, style: { fill: 'color-mix(in srgb, var(' + gr.v + ') 30%, transparent)', stroke: 'var(' + gr.v + ')', strokeWidth: st.phover === gr.label ? 3 : 1.5 } }),
-        h('text', { x: cx, y: cy + 8, textAnchor: 'middle', style: { fill: 'var(--color-text-primary)', fontSize: 22, fontWeight: 600, fontFamily: 'var(--font-body)' } }, gr.n),
+        h('text', { x: cx, y: cy + 8, textAnchor: 'middle', style: { fill: 'var(--color-text-primary)', fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-body)' } }, gr.n),
         h('text', { x: lx, y: cy - 2, textAnchor: anchor, style: { fill: 'var(--color-text-primary)', fontSize: 12.5, fontWeight: 600, fontFamily: 'var(--font-body)' } }, gr.label),
         h('text', { x: lx, y: cy + 15, textAnchor: anchor, style: sm }, gr.n + (gr.n === 1 ? ' case · ' : ' cases · ') + gbp(gr.total))));
     });
@@ -545,7 +545,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
               <NokGrid.ChartFrame className="nk-frame" title="Top reasons and how often analysts disagree" subtitle="Share of flags by the AI’s top reason." showFootnote={v.nkYes} footnote="Bold: overridden 40% or more, so the signal may be too sensitive." state={v.donutState} emptyText="No flags match these filters." style={{"height":"100%"}}>
                 {" "}
                 <div style={{"display":"flex","justifyContent":"center","paddingBottom":"var(--space-md)"}}>
-                  {v.reasonDonut}
+                  <div className="fc-metric-donut">{v.reasonDonut}</div>
                 </div>
                 {" "}
                 <table className="rt">

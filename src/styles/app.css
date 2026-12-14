@@ -205,7 +205,7 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 .fc-side-brand { display: inline-flex; text-decoration: none; color: var(--color-text-primary); border-radius: var(--radius-sm); padding: var(--space-xs); }
 .fc-logo { display: inline-flex; align-items: center; gap: var(--space-sm); }
 .fc-logo-words { display: flex; flex-direction: column; }
-.fc-logo-name { font-family: var(--font-display); font-size: var(--text-h3); line-height: 1; font-weight: 800; letter-spacing: -0.01em; color: var(--color-text-primary); }
+.fc-logo-name { font-family: var(--font-display); font-size: var(--text-h3); line-height: 1; font-weight: 500; letter-spacing: -0.01em; color: var(--color-text-primary); }
 .fc-logo-a { color: var(--color-primary); }
 .fc-logo-tag { font-size: 0.5625rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-secondary); margin-top: var(--space-xs); }
 .fc-side-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -242,7 +242,7 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 @media (prefers-reduced-motion: reduce){.fp-layer{animation:none}}
 .fp{position:absolute;top:24px;left:24px;margin-bottom:24px;z-index:1;width:440px;max-width:calc(100vw - 32px);box-sizing:border-box;display:flex;flex-direction:column;gap:var(--nok-spacing-component-xl,24px);padding:var(--nok-spacing-component-xl,24px);background:var(--nok-color-background-surface,#fff);border:1px solid var(--nok-color-border-default);border-radius:16px;box-shadow:0 16px 40px rgba(20,20,20,.14),0 2px 6px rgba(20,20,20,.06);color:var(--nok-color-text-primary);text-align:left}
 .fp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.fp-title{margin:0;font-family:var(--nok-typography-font-family-brand);font-size:24px;line-height:32px;font-weight:700}
+.fp-title{margin:0;font-family:var(--nok-typography-font-family-brand);font-size:24px;line-height:32px;font-weight:500}
 .fp-x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:var(--nok-spacing-radius-md,6px);background:none;color:var(--nok-color-action-primary-default);cursor:pointer}
 .fp-x:hover{background:var(--nok-color-background-sunken)}
 .fp-x:focus-visible,.fp-sel:focus-visible,.fp-pill:focus-visible,.fp-gh:focus-visible{outline:2px solid var(--nok-color-border-focus);outline-offset:2px}
@@ -320,3 +320,25 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 :root:not([data-theme="dark"]), [data-theme="light"] { --nok-color-background-canvas: #fbfbfb; }
 /* Keep the sidebar (and its floating expand button) above page content. */
 .nk-side { z-index: 10; }
+
+/* ---------- Typography: Google Sans Flex everywhere ----------
+   Body = Light (300), Titles = Medium (500), Metric numbers = Bold (700). */
+:root, [data-theme], [data-theme="light"], [data-theme="dark"] {
+  --fc-font: "FC Sans", "Google Sans Flex", system-ui, sans-serif;
+  --fc-w-body: 300;
+  --fc-w-title: 500;
+  --fc-w-metric: 700;
+  --font-body: var(--fc-font);
+  --font-display: var(--fc-font);
+  --font-mono: var(--fc-font);
+  --nok-typography-font-family-body: var(--fc-font);
+  --nok-typography-font-family-brand: var(--fc-font);
+  --nok-typography-font-family-display: var(--fc-font);
+  --nok-typography-font-family-mono: var(--fc-font);
+  --nok-typography-body-lg-font-family: var(--fc-font); --nok-typography-body-md-font-family: var(--fc-font); --nok-typography-body-sm-font-family: var(--fc-font); --nok-typography-caption-md-font-family: var(--fc-font); --nok-typography-caption-sm-font-family: var(--fc-font); --nok-typography-display-2xl-font-family: var(--fc-font); --nok-typography-display-lg-font-family: var(--fc-font); --nok-typography-display-md-font-family: var(--fc-font); --nok-typography-display-sm-font-family: var(--fc-font); --nok-typography-display-xl-font-family: var(--fc-font); --nok-typography-heading-lg-font-family: var(--fc-font); --nok-typography-heading-md-font-family: var(--fc-font); --nok-typography-heading-sm-font-family: var(--fc-font); --nok-typography-label-lg-font-family: var(--fc-font); --nok-typography-label-md-font-family: var(--fc-font); --nok-typography-label-sm-font-family: var(--fc-font); --nok-typography-mono-lg-font-family: var(--fc-font); --nok-typography-mono-md-font-family: var(--fc-font); --nok-typography-mono-sm-font-family: var(--fc-font); 
+}
+html, body, button, input, select, textarea { font-family: var(--fc-font); font-synthesis: none; }
+/* Titles: Medium. */
+h1, h2, h3, h4, h5, h6, .fc-ph-title, .heading-1, .heading-2, .heading-3, .display, .fc-card-title, .fc-sh-title { font-weight: var(--fc-w-title); }
+/* Metric numbers: Bold. The KPI value comes from NokGridCore with an inline weight, hence !important. */
+.block.max-w-full.truncate.text-text-primary, .stat, .fc-stat-value, .fc-metric-donut p:first-child { font-weight: var(--fc-w-metric) !important; }
