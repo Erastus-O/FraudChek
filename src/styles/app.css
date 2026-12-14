@@ -318,3 +318,5 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 
 /* A lighter page canvas in the light theme (system default is #f6f6f6). Dark theme is unchanged. */
 :root:not([data-theme="dark"]), [data-theme="light"] { --nok-color-background-canvas: #fbfbfb; }
+/* Keep the sidebar (and its floating expand button) above page content. */
+.nk-side { z-index: 10; }

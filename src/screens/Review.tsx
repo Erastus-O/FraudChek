@@ -372,7 +372,7 @@ export default class Review extends ReviewLogic {
           {" "}
           <NokGrid.Sidebar showBorder={v.nkYes}>
             {" "}
-            <NokGrid.SidebarHeader logo="ShieldCheck" title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
+            <NokGrid.SidebarHeader showLogo={v.nkNo} showTitle={v.nkNo} showSubtext={v.nkNo} showChevron={v.nkNo} />
             {" "}
             <NokGrid.SidebarContent>
               {" "}
