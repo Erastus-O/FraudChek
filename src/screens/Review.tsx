@@ -883,7 +883,7 @@ export default class Review extends ReviewLogic {
                           {v.cxSub}
                         </div>
                         {" "}
-                        <div style={{"display":"flex","flexWrap":"wrap","alignItems":"center","gap":"var(--space-sm) var(--space-md)","marginBottom":"var(--space-md)"}}>
+                        <div style={{"display":"flex","flexWrap":"wrap","alignItems":"center","justifyContent":"flex-end","gap":"var(--space-sm) var(--space-md)","marginBottom":"var(--space-md)"}}>
                           {" "}
                           <button type="button" className="fp-tbtn" aria-expanded={v.cxFilterOpen} aria-haspopup="dialog" onClick={v.cxToggle}>
                             {" "}
@@ -893,10 +893,7 @@ export default class Review extends ReviewLogic {
                             {" "}{v.cxFilterLabel}{" "}
                           </button>
                           {" "}
-                          <span className="body-sm" style={{"color":"var(--color-text-secondary)"}}>
-                            {v.cxShowing}
-                          </span>
-                          {" "}{v.cxFp}{" "}
+{v.cxFp}{" "}
                         </div>
                         {" "}
                         <div style={{"position":"relative"}}>
