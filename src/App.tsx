@@ -63,7 +63,7 @@ export default function App() {
     <>
       {screen}
       <div className="shell-tools" role="group" aria-label="Prototype tools">
-        <a href="#/states">Screen states</a>
+        <a href="#/states">States</a>
         <button
           type="button"
           onClick={() => {
@@ -72,7 +72,7 @@ export default function App() {
             window.location.reload();
           }}
         >
-          Reset demo data
+          Reset data
         </button>
         <button type="button" onClick={() => setTheme(theme === 'Dark' ? 'Light' : 'Dark')} aria-pressed={theme === 'Dark'}>
           {theme === 'Dark' ? 'Light mode' : 'Dark mode'}

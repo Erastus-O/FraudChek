@@ -133,7 +133,7 @@ class ReviewLogic extends React.Component<any, any> {
                     h('label', { className: 'fp-in' }, h('span', null, f.custom.toLabel), h('input', { type: f.custom.type, value: f.custom.to, min: f.custom.min, max: f.custom.max, placeholder: f.custom.toPh, onChange: (e) => f.custom.onTo(e.target.value) }))),
                   f.custom.error ? h('p', { className: 'fp-err', role: 'alert' }, f.custom.error) : null,
                   h('div', { style: { display: 'flex', justifyContent: 'flex-end' } },
-                    NK.Button ? h(NK.Button, { variant: 'primary', size: 'md', state: f.custom.canApply ? 'default' : 'disabled', onClick: f.custom.apply }, 'Apply') : null)) : null) : null));
+                    NK.Button ? h(NK.Button, { variant: 'primary', size: 'sm', state: f.custom.canApply ? 'default' : 'disabled', onClick: f.custom.apply }, 'Apply') : null)) : null) : null));
         }
         const n = f.options.filter((x) => x.checked && !x.all).length;
         const bodyId = 'fp-' + f.id + '-b';
@@ -154,7 +154,7 @@ class ReviewLogic extends React.Component<any, any> {
         h('div', { className: 'fp-body' }, o.fields.map(field)),
         h('div', { className: 'fp-foot' },
           h('button', { type: 'button', className: 'fp-btn2', onClick: o.left.onClick }, o.left.label),
-          NK.Button ? h(NK.Button, { variant: 'primary', size: 'lg', state: o.primary.disabled ? 'disabled' : 'default', onClick: o.primary.onClick, style: { flex: 1 } }, o.primary.label) : null));
+          NK.Button ? h(NK.Button, { variant: 'primary', size: 'sm', state: o.primary.disabled ? 'disabled' : 'default', onClick: o.primary.onClick, style: { flex: 1 } }, o.primary.label) : null));
       const layer = h('div', { className: 'fp-layer', 'data-theme': o.theme, ref: lockRef, onMouseDown: (e) => { if (e.target === e.currentTarget) o.onClose(); }, onKeyDown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); o.onClose(); } } }, panel);
       const RD = ReactDOM;
       return RD && RD.createPortal && typeof document !== 'undefined' ? h(React.Fragment, null, RD.createPortal(layer, document.body)) : layer;
@@ -589,7 +589,7 @@ export default class Review extends ReviewLogic {
                         </dd>
                         {" "}
                         <dd style={{"margin":"0"}}>
-                          <button type="button" onClick={v.toggleReveal} className="body-sm" style={{"border":"0","background":"none","padding":"0","minHeight":"44px","color":"var(--color-text-primary)","textDecoration":"underline","cursor":"pointer"}}>
+                          <button type="button" onClick={v.toggleReveal} className="body-sm" style={{"border":"0","background":"none","padding":"0","minHeight":"24px","color":"var(--color-text-primary)","textDecoration":"underline","cursor":"pointer"}}>
                             {v.revealLabel}
                           </button>
                         </dd>
@@ -687,7 +687,7 @@ export default class Review extends ReviewLogic {
                             {"AI confidence"}
                           </span>
                           {" "}
-                          <button type="button" aria-expanded={v.helpExpanded} aria-controls="conf-help" onClick={v.toggleHelp} className="body-sm" style={{"border":"0","background":"none","padding":"0","minHeight":"44px","margin":"-14px 0","color":"var(--color-text-primary)","textDecoration":"underline","cursor":"pointer"}}>
+                          <button type="button" aria-expanded={v.helpExpanded} aria-controls="conf-help" onClick={v.toggleHelp} className="body-sm" style={{"border":"0","background":"none","padding":"0","minHeight":"24px","margin":"-14px 0","color":"var(--color-text-primary)","textDecoration":"underline","cursor":"pointer"}}>
                             {"What this means"}
                           </button>
                           {" "}
@@ -761,7 +761,7 @@ export default class Review extends ReviewLogic {
                             {" "}
                             <h3 style={{"margin":"0","fontSize":"var(--text-body)"}}>
                               {" "}
-                              <button type="button" aria-expanded={r.expanded} onClick={r.toggle} style={{"width":"100%","display":"flex","gap":"var(--space-sm)","alignItems":"flex-start","textAlign":"left","padding":"var(--space-sm) 0","border":"0","background":"none","cursor":"pointer","color":"var(--color-text-primary)","minHeight":"44px","font":"inherit"}}>
+                              <button type="button" aria-expanded={r.expanded} onClick={r.toggle} style={{"width":"100%","display":"flex","gap":"var(--space-sm)","alignItems":"flex-start","textAlign":"left","padding":"var(--space-sm) 0","border":"0","background":"none","cursor":"pointer","color":"var(--color-text-primary)","minHeight":"36px","font":"inherit"}}>
                                 {" "}
                                 <span className="code" style={{"flex":"none","width":"24px","color":"var(--color-text-secondary)"}}>
                                   {r.rankLabel}
@@ -884,17 +884,17 @@ export default class Review extends ReviewLogic {
                       {" "}
                       <NokGrid.Kpi size="md" value={v.amtShort} label="This payment" title={"This payment: " + v.amtShort} />
                       {" "}
-                      <NokGrid.Kpi size="md" value={v.medShort} label="Sender’s 90-day median" title={"Sender’s median payment over 90 days: " + v.medShort} />
+                      <NokGrid.Kpi size="md" value={v.medShort} label="90-day median" title={"Sender’s median payment over 90 days: " + v.medShort} />
                       {" "}
-                      <NokGrid.Kpi size="md" value={v.d.multiple + "×"} label="Larger than usual" title={v.d.multiple + " times larger than usual"} />
+                      <NokGrid.Kpi size="md" value={v.d.multiple + "×"} label="Times usual" title={v.d.multiple + " times larger than usual"} />
                       {" "}
-                      <NokGrid.Kpi size="md" value={String(v.d.related.length + 1)} label={"Open cases to …" + v.c.acct} title={"Open cases to account ending " + v.c.acct + ": " + (v.d.related.length + 1)} />
+                      <NokGrid.Kpi size="md" value={String(v.d.related.length + 1)} label={"Cases to …" + v.c.acct} title={"Open cases to account ending " + v.c.acct + ": " + (v.d.related.length + 1)} />
                       {" "}
                     </div>
                     {" "}
                     <div style={{"display":"flex","flexWrap":"wrap","gap":"var(--space-lg)"}}>
                       {" "}
-                      <figure style={{"flex":"3 1 360px","minWidth":"0","margin":"0"}}>
+                      <figure style={{"flex":"1 1 100%","minWidth":"0","margin":"0"}}>
                         {" "}
                         <figcaption className="body-strong" style={{"marginBottom":"var(--space-xs)"}}>
                           {v.cxTitle}
@@ -989,7 +989,7 @@ export default class Review extends ReviewLogic {
                           <NokGrid.TextArea leadingLabel="Case note" helperText={v.caseNoteHelp} state={v.caseNoteState} value={v.caseNote} onChange={v.onCaseNote} />
                           {" "}
                           <div>
-                            <NokGrid.Button variant="tertiary" size="md" onClick={v.saveCaseNote}>
+                            <NokGrid.Button variant="tertiary" size="sm" onClick={v.saveCaseNote}>
                               {v.saveNoteLabel}
                             </NokGrid.Button>
                           </div>
@@ -1113,7 +1113,7 @@ export default class Review extends ReviewLogic {
                         {v.showReviewBtn ? (
                           <>
                             {" "}
-                            <NokGrid.Button variant="primary" size="lg" onClick={v.review} state={v.stReview} style={{"width":"100%"}}>
+                            <NokGrid.Button variant="primary" size="sm" onClick={v.review} state={v.stReview} style={{"width":"100%"}}>
                               {"Review decision"}
                             </NokGrid.Button>
                             {" "}
@@ -1181,11 +1181,11 @@ export default class Review extends ReviewLogic {
                               {" "}
                               <div style={{"display":"flex","flexWrap":"wrap","gap":"var(--space-sm)"}}>
                                 {" "}
-                                <NokGrid.Button variant="primary" size="md" onClick={v.confirm} state={v.stConfirm}>
+                                <NokGrid.Button variant="primary" size="sm" onClick={v.confirm} state={v.stConfirm}>
                                   {v.confirmLabel}
                                 </NokGrid.Button>
                                 {" "}
-                                <NokGrid.Button variant="tertiary" size="md" onClick={v.cancel} state={v.stCancel}>
+                                <NokGrid.Button variant="tertiary" size="sm" onClick={v.cancel} state={v.stCancel}>
                                   {"Cancel"}
                                 </NokGrid.Button>
                                 {" "}
@@ -1198,7 +1198,7 @@ export default class Review extends ReviewLogic {
                         {" "}
                         <div style={{"borderTop":"var(--fc-hairline) solid var(--color-border-subtle)","marginTop":"var(--space-lg)","paddingTop":"var(--space-md)","display":"flex","flexDirection":"column","gap":"var(--space-sm)"}}>
                           {" "}
-                          <NokGrid.Button variant="tertiary" size="md" onClick={v.refer} state={v.stRefer} style={{"width":"100%"}}>
+                          <NokGrid.Button variant="tertiary" size="sm" onClick={v.refer} state={v.stRefer} style={{"width":"100%"}}>
                             {"Refer to supervisor"}
                           </NokGrid.Button>
                           {" "}
@@ -1246,7 +1246,7 @@ export default class Review extends ReviewLogic {
                           {v.canRetry ? (
                             <>
                               {" "}
-                              <NokGrid.Button variant="tertiary" size="md" onClick={v.retryRelease} style={{"width":"100%"}}>
+                              <NokGrid.Button variant="tertiary" size="sm" onClick={v.retryRelease} style={{"width":"100%"}}>
                                 {"Retry release (same command)"}
                               </NokGrid.Button>
                               {" "}
