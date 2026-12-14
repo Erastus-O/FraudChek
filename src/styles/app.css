@@ -117,7 +117,7 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 .fc-btn-md { min-height: 44px; min-width: 44px; padding: 0 var(--space-md); font-size: var(--text-small); }
 .fc-btn-lg { min-height: 52px; min-width: 52px; padding: 0 var(--space-lg); font-size: var(--text-body); }
 .fc-btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); }
-.fc-btn-primary:hover { background: var(--color-secondary); }
+.fc-btn-primary:hover { background: var(--nok-color-action-primary-hover); } /* the system's primary hover keeps the dark label readable (5:1) */
 .fc-btn-secondary { background: var(--fc-glass); color: var(--color-text-primary); border-color: var(--color-border); }
 .fc-btn-secondary:hover { background: var(--color-surface-secondary); }
 .fc-btn-ghost { background: transparent; color: var(--color-text-primary); }
@@ -315,3 +315,6 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 @media (max-width: 720px) { .fc-main { padding: var(--space-lg) var(--space-md); } }
 /* Space below the page alerts only when there is an alert. */
 .fc-alerts:has(> *) { margin-bottom: var(--space-lg); }
+
+/* A lighter page canvas in the light theme (system default is #f6f6f6). Dark theme is unchanged. */
+:root:not([data-theme="dark"]), [data-theme="light"] { --nok-color-background-canvas: #fbfbfb; }
