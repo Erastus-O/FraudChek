@@ -180,7 +180,7 @@ class ReviewLogic extends React.Component<any, any> {
           h('text', { x: cx, y: mt + ph + 20, textAnchor: 'middle', style: Object.assign({ fill: em ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', fontSize: 12, fontWeight: em ? 600 : 400 }, txt) }, String(d[0]).split('\n').map((t, k) => h('tspan', { key: k, x: cx, dy: k ? 15 : 0 }, t)))));
       });
       if (o.ref) {
-        g.push(h('line', { key: 'ref', x1: ml, x2: W - mr, y1: Y(o.ref.v), y2: Y(o.ref.v), style: { stroke: 'var(--color-text-secondary)', strokeWidth: 1.5, strokeDasharray: '6 4', pointerEvents: 'none' } }));
+        g.push(h('line', { key: 'ref', x1: ml, x2: W - mr, y1: Y(o.ref.v), y2: Y(o.ref.v), style: { stroke: 'var(--color-text-secondary)', strokeWidth: 1, vectorEffect: 'non-scaling-stroke', strokeDasharray: '6 4', pointerEvents: 'none' } }));
         g.push(h('text', { key: 'reft', x: o.line ? ml + 4 : W - mr + 8, y: o.line ? Y(o.ref.v) - 6 : Y(o.ref.v) + 4, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12, pointerEvents: 'none', stroke: 'var(--fc-panel)', strokeWidth: 4, strokeLinejoin: 'round', paintOrder: 'stroke' }, txt) }, o.ref.label));
       }
       if (o.line) {
@@ -188,13 +188,13 @@ class ReviewLogic extends React.Component<any, any> {
         const Ln = o.line, Y2 = (v) => mt + ph - Math.min(v, Ln.max) / Ln.max * ph, X = (i) => ml + slot * i + slot / 2;
         Ln.ticks.forEach((t) => g.push(h('text', { key: 'lt' + t, x: W - mr + 10, y: Y2(t) + 4, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12 }, txt) }, String(t))));
         g.push(h('text', { key: 'lax', x: W - mr + 10, y: mt - 12, style: Object.assign({ fill: 'var(--color-text-secondary)', fontSize: 12 }, txt) }, Ln.axis));
-        g.push(h('polyline', { key: 'ln', points: Ln.data.map((v, i) => X(i) + ',' + Y2(v)).join(' '), style: { fill: 'none', stroke: Ln.color, strokeWidth: 2, strokeLinejoin: 'round', pointerEvents: 'none' } }));
-        Ln.data.forEach((v, i) => g.push(h('circle', { key: 'lc' + i, cx: X(i), cy: Y2(v), r: o.hover === i ? 5 : 3.5, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2, pointerEvents: 'none' } })));
+        g.push(h('polyline', { key: 'ln', points: Ln.data.map((v, i) => X(i) + ',' + Y2(v)).join(' '), style: { fill: 'none', stroke: Ln.color, strokeWidth: 1, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round', pointerEvents: 'none' } }));
+        Ln.data.forEach((v, i) => g.push(h('circle', { key: 'lc' + i, cx: X(i), cy: Y2(v), r: o.hover === i ? 5 : 3.5, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 1, vectorEffect: 'non-scaling-stroke', pointerEvents: 'none' } })));
         g.push(h('g', { key: 'lgd', style: { pointerEvents: 'none' } },
           h('rect', { x: ml, y: H - 11, width: 10, height: 10, rx: 2, style: { fill: o.color } }),
           h('text', { x: ml + 16, y: H - 2, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, o.legend),
-          h('line', { x1: ml + 118, x2: ml + 138, y1: H - 6, y2: H - 6, style: { stroke: Ln.color, strokeWidth: 2 } }),
-          h('circle', { cx: ml + 128, cy: H - 6, r: 3, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 2 } }),
+          h('line', { x1: ml + 118, x2: ml + 138, y1: H - 6, y2: H - 6, style: { stroke: Ln.color, strokeWidth: 1, vectorEffect: 'non-scaling-stroke' } }),
+          h('circle', { cx: ml + 128, cy: H - 6, r: 3, style: { fill: 'var(--fc-panel)', stroke: Ln.color, strokeWidth: 1, vectorEffect: 'non-scaling-stroke' } }),
           h('text', { x: ml + 144, y: H - 2, style: Object.assign({ fill: 'var(--color-text-primary)', fontSize: 12 }, txt) }, Ln.legend)));
       }
       if (o.hover >= 0 && o.data[o.hover]) {
