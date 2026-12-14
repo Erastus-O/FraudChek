@@ -873,10 +873,6 @@ export default class Review extends ReviewLogic {
                         {"Case context"}
                       </h2>
                       {" "}
-                      <a href="#/patterns" className="body-sm">
-                        {"Open fraud patterns"}
-                      </a>
-                      {" "}
                     </div>
                     {" "}
                     {" "}
@@ -894,17 +890,17 @@ export default class Review extends ReviewLogic {
                     {" "}
                     <div style={{"display":"flex","flexWrap":"wrap","gap":"var(--space-lg)"}}>
                       {" "}
-                      <figure style={{"flex":"1 1 100%","minWidth":"0","margin":"0"}}>
+                      <figure style={{"flex":"1 1 100%","minWidth":"0","margin":"0","display":"grid","gridTemplateColumns":"minmax(0, 1fr) auto","columnGap":"var(--space-md)","alignItems":"start"}}>
                         {" "}
-                        <figcaption className="body-strong" style={{"marginBottom":"var(--space-xs)"}}>
+                        <figcaption className="body-strong" style={{"gridColumn":"1","gridRow":"1","marginBottom":"var(--space-xs)"}}>
                           {v.cxTitle}
                         </figcaption>
                         {" "}
-                        <div className="body-sm" style={{"color":"var(--color-text-secondary)","marginBottom":"var(--space-md)"}}>
+                        <div className="body-sm" style={{"gridColumn":"1","gridRow":"2","color":"var(--color-text-secondary)"}}>
                           {v.cxSub}
                         </div>
                         {" "}
-                        <div style={{"display":"flex","flexWrap":"wrap","alignItems":"center","justifyContent":"flex-end","gap":"var(--space-sm) var(--space-md)","marginBottom":"var(--space-md)"}}>
+                        <div style={{"gridColumn":"2","gridRow":"1 / span 2","display":"flex","alignItems":"center","justifyContent":"flex-end","position":"relative"}}>
                           {" "}
                           <button type="button" className="fp-tbtn" aria-label={"Date range: " + v.cxFilterLabel} aria-expanded={v.cxFilterOpen} aria-haspopup="dialog" onClick={v.cxToggle}>
                             {" "}
@@ -918,7 +914,7 @@ export default class Review extends ReviewLogic {
 {v.cxFp}{" "}
                         </div>
                         {" "}
-                        <div style={{"position":"relative"}}>
+                        <div style={{"gridColumn":"1 / -1","gridRow":"3","position":"relative","marginTop":"var(--space-md)"}}>
                           {v.weeklyChart}
                         </div>
                         {" "}
