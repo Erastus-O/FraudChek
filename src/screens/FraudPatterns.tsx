@@ -359,7 +359,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
           {" "}
         </div>
         {" "}
-        <main className="motion-rise-in" style={{"flex":"1","minWidth":"0","maxWidth":"var(--grid-max-width)","margin":"0 auto","padding":"var(--space-xl) var(--space-lg) var(--space-xl)","boxSizing":"border-box","display":"flex","flexDirection":"column","gap":"var(--space-lg)"}}>
+        <main className="motion-rise-in fc-main">
           {" "}
           <div className="ph-row">
             {" "}

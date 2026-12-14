@@ -309,3 +309,9 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
 .kpis-row > *{min-width:0;overflow:hidden}
 .kpis-row > * *{min-width:0;max-width:100%;white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis}
 .kpis-row > * svg{overflow:visible}
+
+/* One page frame for every screen: same padding, width and spacing between sections. */
+.fc-main { flex: 1; min-width: 0; width: 100%; max-width: var(--grid-max-width); margin: 0 auto; padding: var(--space-xl) var(--space-lg); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-lg); }
+@media (max-width: 720px) { .fc-main { padding: var(--space-lg) var(--space-md); } }
+/* Space below the page alerts only when there is an alert. */
+.fc-alerts:has(> *) { margin-bottom: var(--space-lg); }

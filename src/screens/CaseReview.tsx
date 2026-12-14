@@ -351,9 +351,9 @@ export default class CaseReview extends CaseReviewLogic {
           {" "}
         </div>
         {" "}
-        <main className="motion-rise-in qmain" style={{"flex":"1","minWidth":"0","padding":"var(--space-xl) var(--space-md)","boxSizing":"border-box","display":"flex","flexDirection":"column","gap":"var(--space-lg)"}}>
+        <main className="motion-rise-in fc-main qmain">
           {" "}
-          <div className="fc-ph" style={{"padding":"0 var(--space-sm)"}}>
+          <div className="fc-ph">
             {" "}
             <h1 className="fc-ph-title">
               {"Case review"}
@@ -387,7 +387,7 @@ export default class CaseReview extends CaseReviewLogic {
           {" "}
           <section aria-labelledby="cases-h" style={{"display":"flex","flexDirection":"column","gap":"var(--space-md)"}}>
             {" "}
-            <div style={{"padding":"0 var(--space-sm)"}}>
+            <div>
               {" "}
               <h2 id="cases-h" className="fc-ph-title">
                 {"Cases"}
@@ -420,7 +420,7 @@ export default class CaseReview extends CaseReviewLogic {
                 {v.hasSelection ? (
                   <>
                     {" "}
-                    <span className="body-sm" style={{"fontWeight":"600","padding":"0 var(--space-sm)"}} role="status">
+                    <span className="body-sm" style={{"fontWeight":"600"}} role="status">
                       {v.selLabel}
                     </span>
                     {" "}

@@ -396,9 +396,9 @@ export default class Review extends ReviewLogic {
           {" "}
         </div>
         {" "}
-        <main className="motion-rise-in" style={{"flex":"1","minWidth":"0","maxWidth":"var(--grid-max-width)","margin":"0 auto","padding":"var(--space-lg) var(--space-lg) var(--space-xl)","boxSizing":"border-box"}}>
+        <main className="motion-rise-in fc-main" style={{"display":"block"}}>
           {" "}
-          <div style={{"display":"flex","flexDirection":"column","gap":"var(--space-sm)","padding":"var(--space-md) 0 var(--space-lg)","borderBottom":"var(--fc-hairline) solid var(--color-border-subtle)","marginBottom":"var(--space-lg)"}}>
+          <div style={{"display":"flex","flexDirection":"column","gap":"var(--space-sm)","padding":"0 0 var(--space-lg)","borderBottom":"var(--fc-hairline) solid var(--color-border-subtle)","marginBottom":"var(--space-lg)"}}>
             {" "}
             <a href="#/cases" className="body-sm" style={{"textDecoration":"none","display":"inline-flex","gap":"var(--space-xs)","alignItems":"center","alignSelf":"flex-start"}}>
               {" "}
@@ -477,7 +477,7 @@ export default class Review extends ReviewLogic {
           {v.notLoading ? (
             <>
               {" "}
-              <div style={{"display":"flex","flexDirection":"column","gap":"var(--space-sm)","marginBottom":"var(--space-lg)"}}>
+              <div className="fc-alerts" style={{"display":"flex","flexDirection":"column","gap":"var(--space-sm)"}}>
                 {" "}
                 {v.showStaleBanner ? (
                   <>

@@ -184,9 +184,9 @@ export default class Reports extends ReportsLogic {
           {" "}
         </div>
         {" "}
-        <main className="motion-rise-in" style={{"flex":"1","minWidth":"0","maxWidth":"var(--grid-max-width)","margin":"0 auto","padding":"var(--space-xl) var(--space-lg) var(--space-xl)","boxSizing":"border-box","display":"flex","flexDirection":"column","gap":"var(--space-lg)"}}>
+        <main className="motion-rise-in fc-main">
           {" "}
-          <div style={{"display":"flex","flexWrap":"wrap","alignItems":"flex-end","justifyContent":"space-between","gap":"var(--space-md)"}}>
+          <div style={{"display":"flex","flexWrap":"wrap","alignItems":"flex-start","justifyContent":"space-between","gap":"var(--space-md)"}}>
             {" "}
             <div className="fc-ph">
               <h1 className="fc-ph-title">
