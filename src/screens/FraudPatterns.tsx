@@ -205,7 +205,7 @@ class FraudPatternsLogic extends React.Component<any, any> {
     ];
     const stats2 = groups.map((gr) => {
       const cs = open.filter(gr.test), n = cs.length;
-      return Object.assign({}, gr, { cs, n, total: cs.reduce((t, c) => t + c.amt, 0), risk: n ? Math.round(cs.reduce((t, c) => t + c.risk, 0) / n) : 0, high: cs.filter((c) => c.risk >= 70).length, shown: !st.hidden[gr.id] });
+      return Object.assign({}, gr, { cs, n, total: cs.reduce((t, c) => t + c.amt, 0), risk: n ? Math.round(cs.reduce((t, c) => t + c.risk, 0) / n) : 0, high: cs.filter((c) => c.risk >= 70).length, shown: true });
     });
     const vis = stats2.filter((g2) => g2.shown && g2.n);
     const W = st.bw || 900, H = Math.max(300, st.bh || 380), ml = 64, mr = 24, mt = 24, mb = 44, pw = W - ml - mr, ph = H - mt - mb, YMAX = 80000;
@@ -409,7 +409,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
           {" "}
           <section aria-label="Patterns">
             {" "}
-            <NokGrid.ChartFrame className="nk-frame" title={v.patTitle} subtitle="Open cases only. Bubble size is the number of cases." showActions={v.nkYes} actions={v.patActions} showFootnote={v.nkYes} footnote={v.bubbleNote} state={v.patState} emptyText="No open cases match a pattern with these filters.">
+            <NokGrid.ChartFrame className="nk-frame" title={v.patTitle} subtitle="Open cases only. Bubble size is the number of cases." showActions={false} showFootnote={v.nkYes} footnote={v.bubbleNote} state={v.patState} emptyText="No open cases match a pattern with these filters.">
               {" "}
               <div className="pgrid" style={{"display":"grid","gridTemplateColumns":"minmax(0, 1fr) 320px","gap":"var(--space-lg)","alignItems":"stretch"}}>
                 {" "}
