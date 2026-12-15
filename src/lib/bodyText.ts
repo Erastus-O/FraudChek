@@ -1,4 +1,4 @@
-// Body text (the Light weight) renders at 10px everywhere. Titles (Medium) and metric
+// Body text (the Regular weight) renders at 12px everywhere. Titles (Medium) and metric
 // numbers (Bold) keep their sizes. Weight is the one reliable marker of body text here:
 // the same classes and design-system tokens carry both body text and labels.
 const MARK = 'data-fc-body';
@@ -14,8 +14,8 @@ function apply() {
     const light = parseFloat(getComputedStyle(el).fontWeight) < 450;
     if (light && !el.hasAttribute(MARK)) {
       el.setAttribute(MARK, '');
-      el.style.setProperty('font-size', '10px', 'important');
-      el.style.setProperty('line-height', '14px', 'important');
+      el.style.setProperty('font-size', '12px', 'important');
+      el.style.setProperty('line-height', '16px', 'important');
     } else if (!light && el.hasAttribute(MARK)) {
       el.removeAttribute(MARK);
       el.style.removeProperty('font-size');

@@ -325,7 +325,7 @@ body { margin: 0; font-family: var(--font-body); font-size: var(--text-body); li
    Body = Light (300), Titles = Medium (500), Metric numbers = Bold (700). */
 :root, [data-theme], [data-theme="light"], [data-theme="dark"] {
   --fc-font: "FC Sans", "Google Sans Flex", system-ui, sans-serif;
-  --fc-w-body: 300;
+  --fc-w-body: 400;
   --fc-w-title: 500;
   --fc-w-metric: 700;
   --font-body: var(--fc-font);
@@ -402,8 +402,8 @@ fieldset .rc .text-text-primary { font-weight: var(--fc-w-title) !important; }
   .block.max-w-full.truncate.text-text-primary { font-size: 1.125rem !important; }
 }
 
-/* Body text (Light) is set to 10px by src/lib/bodyText.ts. */
-#root main input:not([type="checkbox"]):not([type="radio"]), #root main textarea { font-size: 10px !important; }
+/* Body text (Regular) is set to 12px by src/lib/bodyText.ts. */
+#root main input:not([type="checkbox"]):not([type="radio"]), #root main textarea { font-size: 12px !important; }
 
 /* ---------- Tables: one spacing rule for every data table ----------
    Cells: 16px at the table's outer edges, 12px between columns, 12px above and below.
@@ -511,3 +511,13 @@ main .fc-hscroll > div > div:first-child { background: transparent !important; }
   .fc-topnav > div:last-child { order: 2; margin-left: auto; }
   .fc-topnav-links { order: 3; width: 100%; margin: 0 -10px; }
 }
+
+/* ---------- Wider page margins ---------- */
+.fc-main { padding-left: 48px !important; padding-right: 48px !important; padding-top: 32px !important; }
+.fc-topnav { padding-left: 48px !important; padding-right: 48px !important; }
+@media (max-width: 1100px) { .fc-main, .fc-topnav { padding-left: 32px !important; padding-right: 32px !important; } }
+@media (max-width: 700px) { .fc-main, .fc-topnav { padding-left: 20px !important; padding-right: 20px !important; } .fc-main { padding-top: 20px !important; } }
+
+/* Smaller table checkboxes (the 36px click area stays) */
+main table.q .chk { width: 14px; height: 14px; }
+main .search { width: 300px !important; }
