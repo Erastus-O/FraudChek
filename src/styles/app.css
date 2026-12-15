@@ -404,3 +404,29 @@ fieldset .rc .text-text-primary { font-weight: var(--fc-w-title) !important; }
 
 /* Body text (Light) is set to 10px by src/lib/bodyText.ts. */
 #root main input:not([type="checkbox"]):not([type="radio"]), #root main textarea { font-size: 10px !important; }
+
+/* ---------- Tables: one spacing rule for every data table ----------
+   Cells: 16px at the table's outer edges, 12px between columns, 12px above and below.
+   Header rows are 40px tall and body rows at least 52px, with content centred vertically. */
+main table.q th, main table.q td { padding: 12px 12px; vertical-align: middle; }
+main table.q thead th { padding-top: 10px; padding-bottom: 10px; height: 40px; }
+main table.q th:first-child, main table.q td:first-child { padding-left: 16px; }
+main table.q th:last-child, main table.q td:last-child { padding-right: 16px; }
+main table.q tbody td { height: 52px; }
+main table.q th:nth-child(4), main table.q td:nth-child(4) { padding-right: 24px; } /* gap after the right-aligned Amount */
+main table.q .kebab { margin: 0 0 0 auto; }
+
+.fc-hscroll > div > div:first-child > div > div { min-height: 40px; }
+.fc-hscroll > div > div:first-child > div > div > div { padding: 10px 12px !important; }
+.fc-hscroll > div > div.flex-col > div { padding: 0 !important; min-height: 52px; }
+.fc-hscroll > div > div.flex-col > div > div { padding: 8px 12px !important; }
+.fc-hscroll > div > div:first-child > div > div > div:first-child,
+.fc-hscroll > div > div.flex-col > div > div:first-child { padding-left: 16px !important; }
+.fc-hscroll > div > div:first-child > div > div > div:last-child,
+.fc-hscroll > div > div.flex-col > div > div:last-child { padding-right: 16px !important; }
+main table.q .chk-cell { width: 52px !important; padding: 0 0 0 16px; }
+main table.q th:last-child, main table.q td:last-child { width: 56px !important; padding: 0 16px 0 4px; }
+main table.q .chk-hit { margin: 0 auto 0 0; }
+main table.q .kebab { margin: 0 0 0 auto; }
+main table.q .pill { margin-top: 0; }
+main table.q .risk { margin-top: 4px; }
