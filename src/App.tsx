@@ -5,7 +5,6 @@ import FraudPatterns from './screens/FraudPatterns';
 import Chekr from './screens/Chekr';
 import Reports from './screens/Reports';
 import States from './States';
-import { reset } from './lib/store';
 
 type Theme = 'Light' | 'Dark';
 
@@ -19,13 +18,8 @@ function readHash() {
 
 export default function App() {
   const [route, setRoute] = useState(readHash);
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return localStorage.getItem('fc.theme') === 'Dark' ? 'Dark' : 'Light';
-    } catch {
-      return 'Light'; // storage blocked, e.g. in a sandboxed frame
-    }
-  });
+  // The theme switch was removed from the navigation, so the app always uses light mode.
+  const theme: Theme = 'Light';
 
   useEffect(() => {
     const onHash = () => {
@@ -37,13 +31,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('fc.theme', theme);
-    } catch {
-      /* storage blocked */
-    }
-    document.documentElement.setAttribute('data-theme', theme === 'Dark' ? 'dark' : 'light');
-  }, [theme]);
+    document.documentElement.setAttribute('data-theme', 'light');
+  }, []);
 
   const { path, params } = route;
   const key = window.location.hash; // a new URL starts the screen fresh
@@ -62,22 +51,6 @@ export default function App() {
   return (
     <>
       {screen}
-      <div className="shell-tools" role="group" aria-label="Prototype tools">
-        <a href="#/states">States</a>
-        <button
-          type="button"
-          onClick={() => {
-            reset();
-            window.location.hash = '#/cases';
-            window.location.reload();
-          }}
-        >
-          Reset data
-        </button>
-        <button type="button" onClick={() => setTheme(theme === 'Dark' ? 'Light' : 'Dark')} aria-pressed={theme === 'Dark'}>
-          {theme === 'Dark' ? 'Light mode' : 'Dark mode'}
-        </button>
-      </div>
     </>
   );
 }
