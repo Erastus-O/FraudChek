@@ -21,6 +21,6 @@ function scan() {
 
 export function startChartText() {
   if (typeof document === 'undefined') return;
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['viewBox'] });
   scan();
 }
