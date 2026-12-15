@@ -429,3 +429,52 @@ main table.q .chk-hit { margin: 0 auto 0 0; }
 main table.q .kebab { margin: 0 0 0 auto; }
 main table.q .pill { margin-top: 0; }
 main table.q .risk { margin-top: 4px; }
+
+/* ---------- Visual refresh (light theme) ----------
+   Takes cues from the supplied reference board: a white canvas, hairline borders,
+   larger corner radii, soft filled tiles, pill-shaped controls and quiet tables.
+   Fraud Chek keeps its own orange brand; only tokens and the existing classes change. */
+:root:not([data-theme="dark"]), [data-theme="light"] {
+  --nok-color-background-canvas: #ffffff;
+  --nok-color-border-default: #ececec;
+  --nok-color-background-overlay: #f4f4f5;
+  --nok-spacing-radius-lg: 1.25rem;   /* cards and frames: 20px */
+  --nok-spacing-radius-xl: 1.25rem;
+  --nok-spacing-radius-md: 0.875rem;  /* inner panels: 14px */
+  --radius-md: 1.25rem;
+  --fc-soft: #f7f7f8;                 /* filled tile */
+  --fc-soft-brand: color-mix(in srgb, var(--nok-color-background-brand) 9%, #ffffff);
+}
+
+/* Page titles a step larger, like the reference's section headings */
+main h1.fc-ph-title { font-size: 1.5rem !important; line-height: 1.25 !important; letter-spacing: -0.01em; }
+
+/* Sidebar: white with a hairline edge */
+.nk-side > div { background: #fff; border-color: var(--nok-color-border-default) !important; }
+
+/* KPI tiles: soft filled, borderless */
+main .kpis > div.rounded-lg { background: var(--fc-soft) !important; border-color: transparent !important; }
+
+/* Frames, cards and tables: white, hairline border, no shadow */
+main .nk-frame, main .rc, main .ptc, main .pnl, main .card, main .fc-hscroll > div, main .fc-qscroll, main .pat {
+  border-color: var(--nok-color-border-default) !important; box-shadow: none !important;
+}
+main .rc, main .ptc, main .card { border-radius: 20px !important; }
+main .pat { border-radius: 14px !important; background: var(--fc-soft) !important; border-color: transparent !important; }
+
+/* Pill-shaped buttons; secondary actions become soft brand-tinted pills */
+main button.rounded-md, .fp button.rounded-md, .fp-tbtn, .fp-sel, .fp-btn2, .fp-in input { border-radius: 999px !important; }
+main button.bg-action-tertiary-background {
+  background: var(--fc-soft-brand) !important; border-color: transparent !important; color: var(--nok-color-text-brand) !important;
+}
+main button.bg-action-tertiary-background:hover { background: color-mix(in srgb, var(--nok-color-background-brand) 16%, #ffffff) !important; }
+.fp-tbtn { background: var(--fc-soft) !important; border-color: transparent !important; }
+
+/* Badges as pills */
+main span.rounded-sm.inline-flex { border-radius: 999px !important; }
+
+/* Quiet tables: no header fill, hairline row dividers, soft hover */
+main table.q thead th { background: transparent; color: var(--nok-color-text-secondary); }
+main table.q td, main table.q th { border-bottom-color: #f1f1f2; }
+main table.q tbody tr:hover { background: var(--fc-soft); }
+main .fc-hscroll > div > div:first-child { background: transparent !important; }

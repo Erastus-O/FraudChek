@@ -79,7 +79,10 @@ class ChekrLogic extends React.Component<any, any> {
       g.push(h('text', { key: 'xl' + i, x: X(i), y: mt + ph + 20, textAnchor: 'middle', style: Object.assign({ fill: 'var(--nok-color-text-secondary)' }, txt) }, n <= 24 ? hr : (hr === '00:00' ? l.slice(0, 3) : '12:00')));
     });
     const pts = D.values.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1));
-    g.push(h('path', { key: 'area', d: 'M' + X(0) + ',' + Y(YMIN) + ' L' + pts.join(' L') + ' L' + X(n - 1) + ',' + Y(YMIN) + ' Z', style: { fill: 'color-mix(in srgb, var(--nok-color-chart-1) 12%, transparent)' } }));
+    g.push(h('defs', { key: 'defs' }, h('linearGradient', { id: 'chk-fade', x1: 0, y1: 0, x2: 0, y2: 1 },
+      h('stop', { offset: '0%', style: { stopColor: 'var(--nok-color-chart-1)', stopOpacity: 0.22 } }),
+      h('stop', { offset: '100%', style: { stopColor: 'var(--nok-color-chart-1)', stopOpacity: 0 } }))));
+    g.push(h('path', { key: 'area', d: 'M' + X(0) + ',' + Y(YMIN) + ' L' + pts.join(' L') + ' L' + X(n - 1) + ',' + Y(YMIN) + ' Z', style: { fill: 'url(#chk-fade)' } }));
     g.push(h('line', { key: 'tgt', x1: ml, x2: W - mr, y1: Y(70), y2: Y(70), style: { stroke: 'var(--nok-color-text-secondary)', strokeWidth: 1.5, strokeDasharray: '6 4' } }));
     g.push(h('text', { key: 'tgtl', x: W - mr + 8, y: Y(70) + 4, style: Object.assign({ fill: 'var(--nok-color-text-secondary)' }, txt) }, '70%'));
     g.push(h('polyline', { key: 'line', points: pts.join(' '), style: { fill: 'none', stroke: 'var(--nok-color-chart-1)', strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' } }));
