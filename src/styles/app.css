@@ -413,7 +413,6 @@ main table.q thead th { padding-top: 10px; padding-bottom: 10px; height: 40px; }
 main table.q th:first-child, main table.q td:first-child { padding-left: 16px; }
 main table.q th:last-child, main table.q td:last-child { padding-right: 16px; }
 main table.q tbody td { height: 52px; }
-main table.q th:nth-child(4), main table.q td:nth-child(4) { padding-right: 24px; } /* gap after the right-aligned Amount */
 main table.q .kebab { margin: 0 0 0 auto; }
 
 .fc-hscroll > div > div:first-child > div > div { min-height: 40px; }

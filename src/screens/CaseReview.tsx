@@ -154,7 +154,7 @@ class CaseReviewLogic extends React.Component<any, any> {
     if (q) chips.push({ label: 'Search: “' + this.state.query.trim() + '”', aria: 'Clear search', remove: () => this.setState({ query: '' }) });
 
     const sortIcon = h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, h('path', { d: 'M8 9l4-4 4 4' }), h('path', { d: 'M8 15l4 4 4-4' }));
-    const heads = [['id', 'Case no.', 'width: 92px'], ['sender', 'Sender', 'width: 136px'], ['amount', 'Amount', 'width: 96px; text-align: right'], [null, 'Beneficiary', 'width: 140px'], [null, 'Reason', 'width: 152px'], ['risk', 'Risk', 'width: 64px'], ['due', 'Due', 'width: 96px'], [null, 'Status', 'width: 124px']].map(([key, label, style]) => ({
+    const heads = [['id', 'Case no.', 'width: 92px'], ['sender', 'Sender', 'width: 136px'], ['amount', 'Amount', 'width: 96px'], [null, 'Beneficiary', 'width: 140px'], [null, 'Reason', 'width: 152px'], ['risk', 'Risk', 'width: 64px'], ['due', 'Due', 'width: 96px'], [null, 'Status', 'width: 124px']].map(([key, label, style]) => ({
       label, style: style || '', sortable: !!key, plain: !key, icon: sortIcon,
       aria: key && k === key ? (d > 0 ? 'ascending' : 'descending') : 'none',
       sort: () => this.setState(k === key ? { sortDir: -d } : { sortKey: key, sortDir: 1 })
@@ -624,7 +624,7 @@ export default class CaseReview extends CaseReviewLogic {
                                   {"…"}{c.senderAcct}
                                 </span>
                               </td>
-                              <td style={{"textAlign":"right","fontVariantNumeric":"tabular-nums","whiteSpace":"nowrap"}}>
+                              <td style={{"fontVariantNumeric":"tabular-nums","whiteSpace":"nowrap"}}>
                                 {c.amount}
                               </td>
                               <td className="wrap">
