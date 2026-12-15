@@ -327,7 +327,7 @@ class FraudPatternsLogic extends React.Component<any, any> {
       patActions: N.Checkbox ? h('div', { className: 'pat-cbs', role: 'group', 'aria-label': 'Show patterns on the chart' }, stats2.map((gr) => h('span', { key: gr.id, className: 'pat-cb', style: { '--pc': 'var(' + gr.v + ')' } }, h(N.Checkbox, { label: gr.label + ' (' + gr.n + ')', checked: gr.shown, onChange: () => set({ hidden: Object.assign({}, st.hidden, { [gr.id]: gr.shown }), phover: null }) })))) : null,
       overActions: N.TabGroup ? h(N.TabGroup, { appearance: 'filled', width: 'intrinsic', activeIndex: st.view === 'table' ? 1 : 0, onActiveIndexChange: (i) => set({ view: i ? 'table' : 'chart' }), 'aria-label': 'View as' }, h(N.Tab, { label: 'Chart', size: 'small' }), h(N.Tab, { label: 'Table', size: 'small' })) : null,
       overState: total ? 'default' : 'empty', donutState: rtot ? 'default' : 'empty',
-      hsHeader: N.TableRow ? h(N.TableRow, null, [['Account', 150], ['Payee names used', 0], ['Cases', 72], ['Senders', 72], ['Total', 112], ['First seen', 112], ['Payee check', 136]].map(([l, w], i) => h(N.TableHeaderCell, { key: l, label: l, columnType: i >= 2 && i <= 4 ? 'numeric' : 'text', style: w ? { width: w, flex: 'none' } : { flex: '1 1 0', minWidth: 200 } }))) : null,
+      hsHeader: N.TableRow ? h(N.TableRow, null, [['Account', 150], ['Payee names used', 0], ['Cases', 72], ['Senders', 72], ['Total', 112], ['First seen', 112], ['Payee check', 136]].map(([l, w], i) => h(N.TableHeaderCell, { key: l, label: l, columnType: i >= 2 && i <= 3 ? 'numeric' : 'text', style: w ? { width: w, flex: 'none' } : { flex: '1 1 0', minWidth: 200 } }))) : null,
       hotspots: [['20-41-77 ••4821', 'Northgate Trade Supplies Ltd, J. Okoro, M. Ferreira', '3', '3', 'GBP 6,690', 'Today 13:43', 'No exact match', 'error'], ['04-00-75 ••7720', 'Coinflow Exchange', '4', '4', 'GBP 2,140', '8 Dec', 'Exact match', 'success'], ['30-96-26 ••0937', 'Halden Logistics, Halden Logistic Ltd', '2', '1', 'GBP 17,460', '10 Dec', 'Close match', 'warning']]
         .map(([acct, names, cases, senders, total2, first, check, checkVariant]) => ({ acct, names, cases, senders, total: total2, first, check, checkVariant, w1: 'width: 180px', w2: 'width: 320px', w3: 'width: 96px', w4: 'width: 140px' })) });
   }
@@ -647,7 +647,7 @@ export default class FraudPatterns extends FraudPatternsLogic {
                       {" "}
                       <NokGrid.TableCell columnType="numeric" value={hs.senders} className="hc3" />
                       {" "}
-                      <NokGrid.TableCell columnType="numeric" value={hs.total} className="hc4" />
+                      <NokGrid.TableCell value={hs.total} className="hc4" />
                       {" "}
                       <NokGrid.TableCell value={hs.first} className="hc4" />
                       {" "}
