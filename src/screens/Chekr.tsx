@@ -86,12 +86,12 @@ class ChekrLogic extends React.Component<any, any> {
     if (D.dots) D.values.forEach((v, i) => g.push(h('circle', { key: 'd' + i, cx: X(i), cy: Y(v), r: 3.5, style: { fill: 'var(--nok-color-background-surface, #fff)', stroke: 'var(--nok-color-chart-1)', strokeWidth: 2 } })));
     const hv = st.hover;
     if (hv != null && hv >= 0 && hv < n) {
-      const v = D.values[hv], t = D.labels[hv] + ' · ' + v + '%', tw = t.length * 6.8 + 20, tx = Math.max(ml, Math.min(W - mr - tw, X(hv) - tw / 2)), ty = Math.max(0, Y(v) - 44);
+      const v = D.values[hv], t = D.labels[hv] + ' · ' + v + '%', tw = t.length * 5.6 + 16, tx = Math.max(ml, Math.min(W - mr - tw, X(hv) - tw / 2)), ty = Math.max(0, Y(v) - 36);
       g.push(h('g', { key: 'hv', style: { pointerEvents: 'none' } },
         h('line', { x1: X(hv), x2: X(hv), y1: mt, y2: mt + ph, style: { stroke: 'var(--nok-color-border-strong)', strokeWidth: 1 } }),
         h('circle', { cx: X(hv), cy: Y(v), r: 5, style: { fill: 'var(--nok-color-chart-1)', stroke: 'var(--nok-color-background-surface, #fff)', strokeWidth: 2 } }),
-        h('rect', { x: tx, y: ty, width: tw, height: 26, rx: 6, style: { fill: 'var(--nok-color-background-inverse, #141414)' } }),
-        h('text', { x: tx + tw / 2, y: ty + 17, textAnchor: 'middle', style: Object.assign({ fill: 'var(--nok-color-text-inverse, #fff)', fontWeight: 500 }, txt) }, t)));
+        h('rect', { x: tx, y: ty, width: tw, height: 22, rx: 6, style: { fill: 'var(--color-text-primary)' } }),
+        h('text', { x: tx + tw / 2, y: ty + 14.5, textAnchor: 'middle', style: Object.assign({ fill: 'var(--fc-panel)', fontWeight: 500 }, txt) }, t)));
     }
     const pick = (e) => { const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * W; const i = Math.round((x - ml) / pw * (n - 1)); set({ hover: Math.max(0, Math.min(n - 1, i)) }); };
     g.push(h('rect', { key: 'hit', x: 0, y: 0, width: W, height: H, style: { fill: 'transparent' } }));
