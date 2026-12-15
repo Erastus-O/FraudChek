@@ -5,6 +5,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { NokGrid } from '../nokgrid';
 import { sx } from '../lib/sx';
+import TopNav from '../components/TopNav';
 import { getCase, pounds } from '../lib/cases';
 import { getState, ME } from '../lib/store';
 
@@ -155,35 +156,9 @@ export default class Reports extends ReportsLogic {
     return (
       <>
         <style>{css}</style>
-      <div data-theme={v.themeId} style={{"minHeight":"100vh","display":"flex","alignItems":"stretch","background":"var(--color-background)","color":"var(--color-text-primary)","fontFamily":"var(--font-body)","fontSize":"var(--text-body)","lineHeight":"var(--leading-body)"}}>
+      <div data-theme={v.themeId} style={{"minHeight":"100vh","display":"flex","flexDirection":"column","alignItems":"stretch","background":"var(--color-background)","color":"var(--color-text-primary)","fontFamily":"var(--font-body)","fontSize":"var(--text-body)","lineHeight":"var(--leading-body)"}}>
         {" "}
-        <div className="nk-side" style={{"position":"sticky","top":"0","height":"100vh","flex":"none","display":"flex"}}>
-          {" "}
-          <NokGrid.Sidebar showBorder={v.nkYes} defaultCollapsed={typeof window !== 'undefined' && window.innerWidth < 900}>
-            {" "}
-            <NokGrid.SidebarHeader showLogo={v.nkNo} title="FraudChek" subtext="Intelligent protection" showChevron={v.nkNo} />
-            {" "}
-            <NokGrid.SidebarContent>
-              {" "}
-              <NokGrid.SidebarGroup label="Workspace">
-                {" "}
-                <NokGrid.MenuItem size="md" showLeadingIcon={v.nkYes} showLabel={v.nkYes} icon="Inbox" label="Case review" href="#/cases" />
-                {" "}
-                <NokGrid.MenuItem size="md" showLeadingIcon={v.nkYes} showLabel={v.nkYes} icon="ShieldAlert" label="Fraud patterns" href="#/patterns" />
-                {" "}
-                <NokGrid.MenuItem size="md" showLeadingIcon={v.nkYes} showLabel={v.nkYes} icon="Cpu" label="Chekr" href="#/chekr" />
-                {" "}
-                <NokGrid.MenuItem size="md" showLeadingIcon={v.nkYes} showLabel={v.nkYes} icon="BarChart3" label="Reports" href="#/reports" state="active" ariaCurrent="page" />
-                {" "}
-              </NokGrid.SidebarGroup>
-              {" "}
-            </NokGrid.SidebarContent>
-            {" "}
-            <NokGrid.SidebarFooter profileInitials="TN" profileName="Tomas Nunez" profileEmail="Operations analyst" />
-            {" "}
-          </NokGrid.Sidebar>
-          {" "}
-        </div>
+        <TopNav active="reports" />
         {" "}
         <main className="motion-rise-in fc-main">
           {" "}
